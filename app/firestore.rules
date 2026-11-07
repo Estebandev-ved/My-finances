@@ -1,0 +1,470 @@
+rules_version = '2';
+
+// Myfinance — reglas de seguridad.
+//  - Solo entra quien canjeó un código de invitación (documento members/{uid}) o es el admin verificado.
+//  - Cada persona solo lee y escribe SUS datos.
+//  - El admin puede leer perfiles y las cifras resumen que cada amigo decidió compartir.
+//  - El admin NUNCA puede leer los respaldos (movimientos, préstamos, etc.).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'grubiano23@gmail.com';
+    }
+
+    function isMember() {
+      return signedIn() && exists(/databases/$(database)/documents/members/$(request.auth.uid));
+    }
+
+    function okUser() {
+      return isAdmin() || isMember();
+    }
+
+    function inGroup(gid) {
+      return signedIn() && exists(/databases/$(database)/documents/groups/$(gid)/members/$(request.auth.uid));
+    }
+
+    // ── Invitaciones: el admin las crea; quien conoce el código puede canjearla una sola vez
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow list, create, delete: if isAdmin();
+      allow update: if signedIn()
+        && resource.data.usedBy == null
+        && request.resource.data.usedBy == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usedBy', 'usedByName', 'usedAt']);
+    }
+
+    // ── Miembros: se crean canjeando un código (en el mismo lote que marca la invitación como usada)
+    match /members/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['code', 'name', 'email', 'joinedAt'])
+        && get(/databases/$(database)/documents/invites/$(request.resource.data.code)).data.usedBy == null
+        && getAfter(/databases/$(database)/documents/invites/$(request.resource.data.code)).data.usedBy == request.auth.uid;
+      // Entrada automática mientras haya cupos: el mismo lote descuenta un cupo (config/spots) y exige correo verificado
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['code', 'name', 'email', 'joinedAt'])
+        && request.resource.data.code == 'AUTO'
+        && request.auth.token.email_verified == true
+        && get(/databases/$(database)/documents/config/spots).data.open == true
+        && get(/databases/$(database)/documents/config/spots).data.used < get(/databases/$(database)/documents/config/spots).data.max
+        && getAfter(/databases/$(database)/documents/config/spots).data.used == get(/databases/$(database)/documents/config/spots).data.used + 1;
+      // La persona puede salirse (eliminar su cuenta); el panel de admin recalcula los cupos usados
+      allow delete: if isAdmin() || isOwner(uid);
+    }
+
+    // ── Cupos del piloto: cualquiera puede ver cuántos quedan; solo el admin los cambia.
+    //    Quien entra solo suma exactamente 1 al crear su documento de miembro, en el mismo lote.
+    match /config/spots {
+      allow get: if true;
+      allow create, update, delete: if isAdmin();
+      allow update: if signedIn()
+        && request.auth.token.email_verified == true
+        && !exists(/databases/$(database)/documents/members/$(request.auth.uid))
+        && existsAfter(/databases/$(database)/documents/members/$(request.auth.uid))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used'])
+        && request.resource.data.used == resource.data.used + 1
+        && resource.data.open == true
+        && resource.data.used < resource.data.max;
+    }
+
+    // ── Perfil
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create, update: if isOwner(uid) && okUser()
+        && request.resource.data.keys().hasOnly(['displayName', 'email', 'createdAt', 'lastSeen', 'shareStats', 'consentAt', 'emailReminders', 'viaApk'])
+        && request.resource.data.shareStats is bool
+        && request.resource.data.get('viaApk', true) is bool;
+      allow delete: if isOwner(uid);
+
+      // Respaldo privado de los datos de la persona: nadie más, ni el admin
+      match /backup/{doc} {
+        allow read, write: if isOwner(uid) && okUser();
+      }
+
+      // Índice personal de los grupos en los que está
+      match /groups/{gid} {
+        allow read, write: if isOwner(uid) && okUser();
+      }
+
+      // Índice personal de los retos en los que está
+      match /challenges/{cid} {
+        allow read, write: if isOwner(uid) && okUser();
+      }
+    }
+
+    // ── Cifras resumen que la persona aceptó compartir con el admin
+    match /stats/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create, update: if isOwner(uid) && okUser()
+        && get(/databases/$(database)/documents/users/$(uid)).data.shareStats == true
+        && request.resource.data.net is number
+        && request.resource.data.history.size() <= 120;
+      allow delete: if isOwner(uid);
+    }
+
+    // ── Recordatorios por correo: los lee el servicio de envío (Admin SDK); la persona solo escribe los suyos
+    match /notify/{uid} {
+      allow read, write: if isOwner(uid) && okUser();
+    }
+
+    // ── Correos que el admin redacta en su panel; el servicio de envío (Admin SDK) los despacha y marca como enviados
+    match /outbox/{id} {
+      allow read, delete: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['subject', 'body', 'audience', 'status', 'createdAt', 'channel'])
+        && (!('channel' in request.resource.data) || request.resource.data.channel in ['email', 'push'])
+        && request.resource.data.subject is string && request.resource.data.subject.size() <= 150
+        && request.resource.data.body is string && request.resource.data.body.size() <= 5000
+        && request.resource.data.audience in ['me', 'reminders', 'all']
+        && request.resource.data.status == 'pending';
+    }
+
+    // ── Avisos push: la dirección de envío de cada dispositivo. La persona solo escribe y borra las suyas;
+    //    el servicio de envío (Admin SDK) las lee. El admin tampoco las puede leer.
+    match /pushSubs/{id} {
+      allow read, delete: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create: if okUser()
+        && request.resource.data.keys().hasOnly(['uid', 'sub', 'updatedAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.sub is string && request.resource.data.sub.size() <= 2500;
+      allow update: if okUser()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'sub', 'updatedAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.sub is string && request.resource.data.sub.size() <= 2500;
+    }
+
+    // ── Escuchar a los usuarios ─────────────────────────────────────────────────────────────
+
+    // Reportes de problemas: cada persona escribe y lee los suyos; el admin los lee todos, los marca y responde
+    match /reports/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if okUser()
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'kind', 'text', 'context', 'status', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.kind in ['bug', 'confusing', 'other']
+        && request.resource.data.text is string && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 1000
+        && request.resource.data.context is string && request.resource.data.context.size() <= 3000
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60
+        && request.resource.data.status == 'new';
+      allow update, delete: if isAdmin();
+    }
+
+    // Buzón de ideas: lo ve quien está dentro; el voto suma o resta exactamente 1 en el mismo lote que crea o borra su voto
+    match /ideas/{id} {
+      allow read: if okUser();
+      allow create: if okUser()
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'text', 'votes', 'status', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.text is string && request.resource.data.text.size() >= 3 && request.resource.data.text.size() <= 300
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60
+        && request.resource.data.votes == 0
+        && request.resource.data.status == 'new';
+      allow update: if isAdmin();
+      allow update: if okUser()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['votes'])
+        && ((request.resource.data.votes == resource.data.votes + 1
+              && !exists(/databases/$(database)/documents/ideas/$(id)/votes/$(request.auth.uid))
+              && existsAfter(/databases/$(database)/documents/ideas/$(id)/votes/$(request.auth.uid)))
+            || (request.resource.data.votes == resource.data.votes - 1 && request.resource.data.votes >= 0
+              && exists(/databases/$(database)/documents/ideas/$(id)/votes/$(request.auth.uid))
+              && !existsAfter(/databases/$(database)/documents/ideas/$(id)/votes/$(request.auth.uid))));
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+
+      match /votes/{uid} {
+        allow read: if isOwner(uid) && okUser();
+        allow create: if isOwner(uid) && okUser() && request.resource.data.keys().hasOnly(['createdAt']);
+        allow delete: if isOwner(uid);
+      }
+    }
+
+    // Pulso mensual (nota de 0 a 10): una respuesta por persona y mes; solo la lee el admin
+    match /pulses/{id} {
+      allow read, delete: if isAdmin();
+      allow create: if okUser()
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'month', 'nps', 'why', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.month is string && request.resource.data.month.size() == 7
+        && id == request.auth.uid + '_' + request.resource.data.month
+        && request.resource.data.nps is int && request.resource.data.nps >= 0 && request.resource.data.nps <= 10
+        && request.resource.data.why is string && request.resource.data.why.size() <= 300
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60;
+    }
+
+    // Señales "¿Te sirvió?": un pulgar por función (-1, 0 o 1); la lee la persona y el admin
+    match /signals/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create, update: if isOwner(uid) && okUser()
+        && request.resource.data.keys().hasOnly(['coach', 'income', 'wrapped', 'simulator', 'lessons', 'game', 'updatedAt'])
+        && request.resource.data.get('coach', 0) in [-1, 0, 1]
+        && request.resource.data.get('income', 0) in [-1, 0, 1]
+        && request.resource.data.get('wrapped', 0) in [-1, 0, 1]
+        && request.resource.data.get('simulator', 0) in [-1, 0, 1]
+        && request.resource.data.get('lessons', 0) in [-1, 0, 1]
+        && request.resource.data.get('game', 0) in [-1, 0, 1];
+      allow delete: if isOwner(uid);
+    }
+
+    // ── Comparativo del grupo: cifras anónimas y juntas que publica el admin; las lee quien está dentro
+    match /benchmarks/{id} {
+      allow read: if okUser();
+      allow write: if isAdmin();
+    }
+
+    // ── Encuesta del piloto: cada persona escribe solo la suya; la lee ella y el admin
+    match /feedback/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create, update: if isOwner(uid) && okUser()
+        && request.resource.data.keys().hasOnly(['name', 'changed', 'useful', 'wish', 'createdAt'])
+        && request.resource.data.changed is int && request.resource.data.changed >= 1 && request.resource.data.changed <= 5
+        && request.resource.data.useful is int && request.resource.data.useful >= 1 && request.resource.data.useful <= 5
+        && request.resource.data.wish is string && request.resource.data.wish.size() <= 500
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60;
+      allow delete: if isOwner(uid) || isAdmin();
+    }
+
+    // ── Reseñas: una por persona. La web pública solo ve las que la persona dejó publicar y están 'approved':
+    //    las de 4–5 estrellas salen solas; el resto espera al admin. El admin puede ocultarlas y la persona no
+    //    puede volver a mostrarlas. Borrarla la retira de la web.
+    match /reviews/{uid} {
+      allow read: if isOwner(uid) || isAdmin() || (resource.data.status == 'approved' && resource.data.publicOk == true);
+      allow create, update: if isOwner(uid) && okUser()
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'stars', 'text', 'publicOk', 'status', 'createdAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.stars is int && request.resource.data.stars >= 1 && request.resource.data.stars <= 5
+        && request.resource.data.text is string && request.resource.data.text.size() <= 300
+        && request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 30
+        && request.resource.data.publicOk is bool
+        // Entra pendiente; o sale sola en la web si dejó publicar y puso 4 o 5 estrellas (nunca si el admin la ocultó)
+        && (request.resource.data.status == 'pending'
+            || (request.resource.data.status == 'approved' && request.resource.data.publicOk == true && request.resource.data.stars >= 4
+                && (resource == null || resource.data.status != 'hidden')));
+      // El admin solo cambia el estado (aprobar u ocultar), nunca el texto
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['pending', 'approved', 'hidden'];
+      allow delete: if isOwner(uid) || isAdmin();
+    }
+
+    // ── Cupos liberados por inactividad: los escribe el servicio de correos (Admin SDK); solo el admin los ve y marca
+    //    cuando decide darle ese cupo a otra persona. `inactivity` (seguimiento de avisos) no lo ve nadie más que el servicio.
+    match /released/{uid} {
+      allow read: if isAdmin();
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seatGiven', 'givenAt']);
+    }
+
+    // ── Errores de la app (sin datos personales): los miembros avisan, solo el admin los lee y los borra
+    match /appErrors/{id} {
+      allow read, delete: if isAdmin();
+      allow create: if okUser()
+        && request.resource.data.keys().hasOnly(['msg', 'where', 'v', 'via', 'at'])
+        && request.resource.data.msg is string && request.resource.data.msg.size() >= 1 && request.resource.data.msg.size() <= 260
+        && request.resource.data.where is string && request.resource.data.where.size() <= 60
+        && request.resource.data.v is string && request.resource.data.v.size() <= 40
+        && request.resource.data.via in ['apk', 'web']
+        && request.resource.data.at == request.time;
+    }
+
+    // ── Lista de espera: cualquiera puede apuntarse (nombre y correo); solo el admin la ve
+    match /waitlist/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['name', 'email', 'createdAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60
+        && request.resource.data.email is string && request.resource.data.email.size() <= 120
+        && request.resource.data.email.matches('.+@.+[.].+');
+      allow read, delete: if isAdmin();
+    }
+
+    // ── Retos entre amigos: cada participante escribe solo su propio número (días, racha o % de ahorro)
+    function inChallenge(cid) {
+      return signedIn() && exists(/databases/$(database)/documents/challenges/$(cid)/scores/$(request.auth.uid));
+    }
+
+    function scoreShape() {
+      return request.resource.data.keys().hasOnly(['uid', 'name', 'code', 'value', 'profession', 'level', 'updatedAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60
+        && request.resource.data.value is number
+        && request.resource.data.value >= -100 && request.resource.data.value <= 100000;
+    }
+
+    match /challengeCodes/{code} {
+      allow get: if okUser();
+      allow create: if okUser()
+        && request.resource.data.ownerId == request.auth.uid
+        && getAfter(/databases/$(database)/documents/challenges/$(request.resource.data.cid)).data.ownerId == request.auth.uid;
+      allow delete: if okUser() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /challenges/{cid} {
+      allow read: if inChallenge(cid);
+      allow create: if okUser()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60
+        && request.resource.data.metric in ['days', 'streak', 'savings', 'path'];
+      allow update, delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+
+      match /scores/{uid} {
+        allow read: if inChallenge(cid);
+        allow create: if isOwner(uid) && okUser() && scoreShape()
+          && (getAfter(/databases/$(database)/documents/challenges/$(cid)).data.ownerId == uid
+              || get(/databases/$(database)/documents/challengeCodes/$(request.resource.data.code)).data.cid == cid);
+        allow update: if isOwner(uid) && okUser() && scoreShape();
+        allow delete: if isOwner(uid) || get(/databases/$(database)/documents/challenges/$(cid)).data.ownerId == request.auth.uid;
+      }
+    }
+
+    // ── Sellos de tiempo del historial verificable: SOLO la raíz de las entradas de un día (nunca montos ni notas).
+    //    La persona crea cada sello una sola vez, con la hora del servidor; no se edita ni se borra (así sirve de prueba).
+    //    Id: {uid}_{AAAA-MM-DD}_{8 hex del dispositivo}  (cada dispositivo tiene su propia cadena y su propia raíz).
+    match /anchors/{id} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create: if okUser()
+        && request.resource.data.keys().hasOnly(['uid', 'day', 'root', 'n', 'device', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.day is string && request.resource.data.day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.root is string && request.resource.data.root.matches('^[0-9a-f]{64}$')
+        && request.resource.data.n is int && request.resource.data.n >= 1 && request.resource.data.n <= 1000000
+        && request.resource.data.device is string && request.resource.data.device.matches('^[0-9a-f]{8}$')
+        && id == request.auth.uid + '_' + request.resource.data.day + '_' + request.resource.data.device
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // ── Preorden de las monedas de regalo para fundadores (gratis): solo guarda la dirección PÚBLICA de la billetera.
+    //    Crea quien entró antes de 2027-01-01 (fundador); puede cancelar mientras esté pendiente; solo el admin la marca enviada.
+    // ── Mi mundo visible para amigos: SOLO etapa, racha, nivel, ids de objetos y color de techo (nunca montos).
+    //    La persona lo enciende y lo apaga cuando quiere. Lo pueden abrir los miembros (por el uid del ranking de un reto); no hay listado.
+    match /worldViews/{uid} {
+      allow get: if isOwner(uid) || okUser();
+      allow create, update: if isOwner(uid) && okUser()
+        && request.resource.data.keys().hasOnly(['name', 'stage', 'streak', 'level', 'items', 'roof', 'at'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.stage is int && request.resource.data.stage >= 1 && request.resource.data.stage <= 7
+        && request.resource.data.streak is int && request.resource.data.streak >= 0 && request.resource.data.streak <= 9999
+        && request.resource.data.level is int && request.resource.data.level >= 1 && request.resource.data.level <= 99
+        && request.resource.data.items is list && request.resource.data.items.size() <= 20
+        && request.resource.data.roof is string && request.resource.data.roof.size() <= 7
+        && request.resource.data.at is number;
+      allow delete: if isOwner(uid);
+
+      // Visitas: una por visitante (se pisa la anterior), solo una flor, estrella o saludo. El dueño las ve y las puede quitar.
+      match /visits/{visitor} {
+        allow read: if isOwner(uid) || isOwner(visitor);
+        allow create, update: if isOwner(visitor) && okUser() && visitor != uid
+          && request.resource.data.keys().hasOnly(['name', 'kind', 'at'])
+          && request.resource.data.name is string && request.resource.data.name.size() <= 40
+          && request.resource.data.kind in ['flor', 'estrella', 'saludo']
+          && request.resource.data.at is number
+          && exists(/databases/$(database)/documents/worldViews/$(uid));
+        allow delete: if isOwner(uid) || isOwner(visitor);
+      }
+    }
+
+    // ── Widget del APK: racha y "anotó hoy" (sin montos). El id es un código secreto de 32 hex: se puede leer con
+    //    el código (no hay listado), y solo lo crea, cambia y borra la persona dueña.
+    match /widgetState/{code} {
+      allow get: if code.matches('^[a-f0-9]{32}$');
+      allow create, update: if signedIn() && code.matches('^[a-f0-9]{32}$')
+        && request.resource.data.keys().hasOnly(['uid', 'streak', 'loggedToday', 'day', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.streak is int && request.resource.data.streak >= 0 && request.resource.data.streak <= 9999
+        && request.resource.data.loggedToday is bool
+        && request.resource.data.day is string && request.resource.data.day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.at is number
+        && (resource == null || resource.data.uid == request.auth.uid);
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    match /coinPreorders/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid) && okUser()
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'address', 'amount', 'status', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60
+        && request.resource.data.address is string && request.resource.data.address.matches('^[1-9A-HJ-NP-Za-km-z]{32,44}$')
+        && request.resource.data.amount == 2
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && (isAdmin() || get(/databases/$(database)/documents/members/$(uid)).data.joinedAt < timestamp.date(2027, 1, 1));
+      allow update: if isAdmin();
+      allow delete: if isAdmin() || (isOwner(uid) && resource.data.status == 'pending');
+    }
+
+    // ── Metas en grupo
+    match /joinCodes/{code} {
+      allow get: if okUser();
+      allow create: if okUser()
+        && request.resource.data.ownerId == request.auth.uid
+        && getAfter(/databases/$(database)/documents/groups/$(request.resource.data.gid)).data.ownerId == request.auth.uid;
+      allow delete: if okUser() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /groups/{gid} {
+      allow read: if inGroup(gid);
+      allow create: if okUser() && request.resource.data.ownerId == request.auth.uid;
+      allow update, delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+
+      match /members/{uid} {
+        allow read: if inGroup(gid);
+        allow create: if isOwner(uid) && okUser()
+          && request.resource.data.keys().hasOnly(['uid', 'name', 'code', 'joinedAt'])
+          && (getAfter(/databases/$(database)/documents/groups/$(gid)).data.ownerId == uid
+              || get(/databases/$(database)/documents/joinCodes/$(request.resource.data.code)).data.gid == gid);
+        allow delete: if isOwner(uid) || get(/databases/$(database)/documents/groups/$(gid)).data.ownerId == request.auth.uid;
+      }
+
+      match /contributions/{cid} {
+        allow read: if inGroup(gid);
+        allow create: if inGroup(gid)
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.amount is number
+          && request.resource.data.amount > 0
+          && request.resource.data.amount <= 1000000000;
+        allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+      }
+    }
+
+    // ── Web informativa (myfinance-info): visitas anónimas, descargas y el APK que sube el admin.
+    //    Los contadores solo suben de a 1; únicamente el admin los lee. El APK es público (es lo que se descarga).
+    match /siteDays/{day} {
+      allow read: if isAdmin();
+      allow create: if day.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.keys().hasOnly(['views', 'apk', 'web'])
+        && request.resource.data.size() == 1
+        && request.resource.data.get('views', 0) + request.resource.data.get('apk', 0) + request.resource.data.get('web', 0) == 1;
+      allow update: if request.resource.data.keys().hasOnly(['views', 'apk', 'web'])
+        && request.resource.data.diff(resource.data).affectedKeys().size() == 1
+        && request.resource.data.get('views', 0) + request.resource.data.get('apk', 0) + request.resource.data.get('web', 0)
+           == resource.data.get('views', 0) + resource.data.get('apk', 0) + resource.data.get('web', 0) + 1;
+    }
+
+    match /siteVisitors/{id} {
+      allow read: if isAdmin();
+      allow create: if id.size() >= 16 && id.size() <= 40
+        && request.resource.data.keys().hasOnly(['at'])
+        && request.resource.data.at == request.time;
+    }
+
+    match /siteApk/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /siteApkParts/{part} {
+      allow read: if true;
+      allow create, update: if isAdmin() && request.resource.data.keys().hasOnly(['n', 'data']) && request.resource.data.data.size() <= 760000;
+      allow delete: if isAdmin();
+    }
+  }
+}

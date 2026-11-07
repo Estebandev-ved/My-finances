@@ -1,0 +1,11 @@
+{
+  "name": "myfinance-functions",
+  "private": true,
+  "description": "Resumen diario de pendientes por correo para Myfinance",
+  "engines": { "node": "22" },
+  "main": "index.js",
+  "dependencies": {
+    "firebase-admin": "^13.0.0",
+    "firebase-functions": "^6.3.0"
+  }
+}

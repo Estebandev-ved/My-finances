@@ -1,0 +1,12 @@
+[
+  { "type": 1, "slug": "founder", "name": "Fundador/a", "description": "Entró al piloto de Myfinance: app gratis de por vida." },
+  { "type": 2, "slug": "primer-paso", "name": "Primer paso", "description": "Anotó su primer movimiento en Myfinance." },
+  { "type": 3, "slug": "semana-completa", "name": "Semana completa", "description": "7 días seguidos anotando sus movimientos." },
+  { "type": 4, "slug": "habito-de-hierro", "name": "Hábito de hierro", "description": "30 días seguidos anotando sus movimientos." },
+  { "type": 5, "slug": "meta-cumplida", "name": "Meta cumplida", "description": "Completó una meta de ahorro." },
+  { "type": 6, "slug": "ahorrador", "name": "Ahorrador", "description": "Cerró un mes ahorrando 10% o más de sus ingresos." },
+  { "type": 7, "slug": "colchon", "name": "Colchón", "description": "Armó un fondo de imprevistos." },
+  { "type": 8, "slug": "estudioso", "name": "Estudioso", "description": "Completó 3 lecciones de educación financiera." },
+  { "type": 9, "slug": "sabelotodo", "name": "Sabelotodo", "description": "Completó todas las lecciones de Myfinance." },
+  { "type": 10, "slug": "contador", "name": "Contador", "description": "Anotó 100 movimientos." }
+]

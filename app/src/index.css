@@ -1,0 +1,1059 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/space-grotesk';
+@import 'tailwindcss';
+
+@theme {
+  --color-bg: #0e1213;
+  --color-surface: #161c1d;
+  --color-elevated: #1f2728;
+  --color-line: #2b3435;
+  --color-brand: #258374;
+  --color-brand-soft: #5cc4b2;
+  --color-ink: #f1f4f3;
+  --color-muted: #98a5a3;
+  --color-income: #5fd3a5;
+  --color-expense: #e58a74;
+  --color-warn: #e3b341;
+  --color-cream: #f4e9d1;
+  --color-bubble: #14201f;
+  --color-paper: #f4e9d1;
+
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-display: 'Space Grotesk Variable', 'Inter Variable', sans-serif;
+}
+
+/* Modo claro: se activa con data-theme="light" (ver lib/theme.ts) */
+:root[data-theme='light'] {
+  --stroke: #16161a;
+  --color-bg: #f5f6f4;
+  --color-surface: #ffffff;
+  --color-elevated: #ebeeec;
+  --color-line: #d5dbd9;
+  --color-ink: #121816;
+  --color-muted: #5e6b69;
+  --color-brand-soft: #1f7a6c;
+  --color-income: #0c8a62;
+  --color-expense: #c4553d;
+  --color-warn: #a86f00;
+  --color-bubble: #e8f3f0;
+}
+
+:root[data-theme='light'] .hero-card {
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgb(37 131 116 / 0.16), transparent 60%),
+    linear-gradient(160deg, #dff0ec 0%, #ffffff 70%);
+}
+
+:root {
+  /* Color del contorno de tinta: crema sobre oscuro, tinta sobre claro */
+  --stroke: #f4e9d1;
+}
+
+/* ───────── Tarjetas con esencia: papel y tinta (como los personajes) ─────────
+   Cada tipo de tarjeta tiene su forma, para que la app no se vea toda igual. */
+
+/* Tinta: contorno grueso y sombra dura (sin difuminar). Para lo importante. */
+/* "Para ti": de todos los avisos que tocan, solo se ve el primero (el más importante). Las ventanas van por portal, no cuentan. */
+.for-you > :not(:first-child) {
+  display: none;
+}
+
+.t-ink {
+  background: var(--color-surface);
+  border: 2px solid var(--stroke);
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 var(--color-brand);
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+}
+a.t-ink:active,
+button.t-ink:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--color-brand);
+}
+
+/* Barra: una banda de color al lado y esquinas casi rectas. Para consejos y avisos. */
+.t-bar {
+  --bar: var(--color-brand);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-left: 6px solid var(--bar);
+  border-radius: 3px;
+}
+.t-bar-income {
+  --bar: var(--color-income);
+}
+.t-bar-expense {
+  --bar: var(--color-expense);
+}
+.t-bar-warn {
+  --bar: var(--color-warn);
+}
+.t-bar-tip {
+  --bar: var(--color-brand-soft);
+}
+.t-bar-idle {
+  --bar: var(--color-line);
+}
+
+/* Contorno de tinta y sombra dura para tarjetas que ya traen su propio fondo (las de degradado) */
+.t-ink-line {
+  border: 2px solid var(--stroke);
+  border-radius: 16px;
+  box-shadow: 4px 4px 0 var(--color-brand);
+}
+
+/* Grande: esquinas distintas y fondo teñido, sin borde. Para cifras. */
+.t-big {
+  --tone: var(--color-brand);
+  background: color-mix(in srgb, var(--tone) 16%, var(--color-surface));
+  border-radius: 6px 26px 6px 26px;
+}
+.t-big-income {
+  --tone: var(--color-income);
+}
+.t-big-expense {
+  --tone: var(--color-expense);
+}
+.t-big-warn {
+  --tone: var(--color-warn);
+}
+
+/* Calcomanía: borde grueso de color y un poco inclinada. Para lo que se quiere destacar. */
+.t-sticker {
+  background: var(--color-surface);
+  border: 2.5px solid var(--color-brand);
+  border-radius: 12px;
+  transform: rotate(-0.7deg);
+}
+
+/* Tiquete: talón con línea punteada y dos muescas. Para lo que tiene fecha. */
+.t-ticket {
+  position: relative;
+  background: var(--color-surface);
+  border: 1.5px solid var(--stroke);
+  border-radius: 6px;
+}
+.t-ticket-cut {
+  position: relative;
+  width: 0;
+  border-left: 2px dashed var(--color-line);
+  margin: 8px 0;
+}
+.t-ticket-cut::before,
+.t-ticket-cut::after {
+  content: '';
+  position: absolute;
+  left: -9px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--color-bg);
+  border: 1.5px solid var(--stroke);
+}
+.t-ticket-cut::before {
+  top: -17px;
+  clip-path: inset(50% 0 0 0);
+}
+.t-ticket-cut::after {
+  bottom: -17px;
+  clip-path: inset(0 0 50% 0);
+}
+
+/* Puntitos de imprenta (trama de caricatura): decoración suave */
+.halftone {
+  background-image: radial-gradient(color-mix(in srgb, var(--stroke) 18%, transparent) 1.1px, transparent 1.3px);
+  background-size: 9px 9px;
+}
+
+/* Subrayado grueso de los títulos de sección */
+.h-mark::after {
+  content: '';
+  display: block;
+  width: 30px;
+  height: 4px;
+  margin-top: 3px;
+  background: var(--color-brand);
+  border-radius: 2px;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tarjeta de patrimonio: degradado rojo oscuro a negro */
+.hero-card {
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgb(37 131 116 / 0.45), transparent 60%),
+    linear-gradient(160deg, #10312c 0%, #161c1d 70%);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rise {
+  animation: rise 0.35s ease-out both;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: -200% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--color-elevated) 25%, var(--color-line) 50%, var(--color-elevated) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+  border-radius: 12px;
+}
+
+
+/* ───────── Animaciones de los personajes y de la plata ───────── */
+
+/* ───────── Mi mundo ───────── */
+@keyframes w-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.w-twinkle {
+  animation: w-twinkle 2.4s ease-in-out infinite;
+}
+
+@keyframes w-drift {
+  from {
+    transform: translateX(-6px);
+  }
+  to {
+    transform: translateX(10px);
+  }
+}
+.w-drift {
+  animation: w-drift 7s ease-in-out infinite alternate;
+}
+
+@keyframes w-smoke {
+  0% {
+    transform: translate(0, 0) scale(0.6);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(10px, -34px) scale(1.5);
+    opacity: 0;
+  }
+}
+.w-smoke {
+  animation: w-smoke 2.8s ease-out infinite;
+}
+
+@keyframes w-flame {
+  0%,
+  100% {
+    transform: scaleY(1) scaleX(1);
+  }
+  50% {
+    transform: scaleY(1.18) scaleX(0.9);
+  }
+}
+.w-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: w-flame 0.7s ease-in-out infinite;
+}
+
+@keyframes w-sway {
+  0%,
+  100% {
+    transform: skewY(0deg);
+  }
+  50% {
+    transform: skewY(6deg);
+  }
+}
+.w-sway {
+  transform-box: fill-box;
+  transform-origin: 0% 50%;
+  animation: w-sway 1.8s ease-in-out infinite;
+}
+
+@keyframes w-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+.w-float {
+  animation: w-float 3s ease-in-out infinite;
+}
+
+@keyframes w-burst {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  70% {
+    transform: scale(1.7);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+.w-burst {
+  animation: w-burst 2.6s ease-out infinite;
+}
+
+/* Capas con profundidad: se desplazan un poco según --par (-1 a 1) */
+.w-par {
+  transition: transform 0.4s ease-out;
+}
+.w-par-far {
+  transform: translateX(calc(var(--par, 0) * -3px));
+}
+.w-par-mid {
+  transform: translateX(calc(var(--par, 0) * -7px));
+}
+.w-par-near {
+  transform: translateX(calc(var(--par, 0) * -12px));
+}
+
+/* Objeto recién reclamado: aparece con un rebote */
+@keyframes w-pop {
+  0% {
+    transform: scale(0) translateY(10px);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.w-pop {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: w-pop 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Baúl del día: rebote al esperar, temblor más fuerte con cada toque, tapa que se abre y monedas que salen volando */
+@keyframes chest-bounce {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  50% {
+    transform: translateY(-6px) rotate(-1.5deg);
+  }
+}
+.chest-bounce {
+  animation: chest-bounce 1.6s ease-in-out infinite;
+}
+@keyframes chest-shake {
+  0%,
+  100% {
+    transform: rotate(0) scale(1);
+  }
+  20% {
+    transform: rotate(calc(var(--k, 1) * -3deg)) scale(1.04);
+  }
+  45% {
+    transform: rotate(calc(var(--k, 1) * 3deg)) scale(1.07);
+  }
+  70% {
+    transform: rotate(calc(var(--k, 1) * -2deg)) scale(1.04);
+  }
+}
+.chest-shake {
+  animation: chest-shake 0.45s ease-in-out;
+}
+@keyframes chest-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 18px 4px rgb(227 179 65 / 0.18);
+  }
+  50% {
+    box-shadow: 0 0 34px 12px rgb(227 179 65 / 0.4);
+  }
+}
+.chest-glow {
+  animation: chest-glow 1.8s ease-in-out infinite;
+}
+@keyframes chest-lid {
+  0% {
+    transform: rotate(0);
+  }
+  60% {
+    transform: rotate(-62deg);
+  }
+  100% {
+    transform: rotate(-54deg);
+  }
+}
+.chest-lid-open {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  animation: chest-lid 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes chest-coin {
+  0% {
+    transform: translate(0, 10px) scale(0.3);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  60% {
+    transform: translate(var(--dx), var(--dy)) scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), calc(var(--dy) + 60px)) scale(0.8);
+    opacity: 0;
+  }
+}
+.chest-coin {
+  animation: chest-coin 1.3s ease-out both;
+}
+@keyframes chest-flash {
+  0% {
+    transform: scale(0.2);
+    opacity: 0.9;
+    background: rgb(255 243 176 / 0.9);
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+    background: rgb(255 243 176 / 0);
+  }
+}
+.chest-flash {
+  animation: chest-flash 0.7s ease-out both;
+}
+@keyframes chest-reveal {
+  0% {
+    transform: translateY(8px) scale(0.8);
+    opacity: 0;
+  }
+  70% {
+    transform: translateY(-2px) scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+.chest-reveal {
+  animation: chest-reveal 0.5s 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Quincena: monedas que caen */
+@keyframes w-coin {
+  0% {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(170px);
+    opacity: 0;
+  }
+}
+.w-coin {
+  animation: w-coin 3.2s ease-in infinite;
+}
+
+@keyframes w-flutter {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(10px, -8px);
+  }
+  50% {
+    transform: translate(2px, -14px);
+  }
+  75% {
+    transform: translate(-8px, -6px);
+  }
+}
+.w-flutter {
+  animation: w-flutter 4s ease-in-out infinite;
+}
+
+@keyframes w-shoot {
+  0%,
+  70% {
+    transform: translate(60px, -30px);
+    opacity: 0;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-60px, 30px);
+    opacity: 0;
+  }
+}
+.w-shoot {
+  animation: w-shoot 5s ease-in infinite;
+}
+
+@keyframes w-drip {
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.w-drip {
+  animation: w-drip 1.2s ease-in-out infinite;
+}
+
+@keyframes dot {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  40% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+.dot {
+  animation: dot 1s ease-in-out infinite;
+}
+
+@keyframes coin-drop {
+  0% {
+    transform: translateY(-14px) scale(0.6);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(58px) scale(0.9);
+    opacity: 0;
+  }
+}
+.coin-drop {
+  animation: coin-drop 1.6s ease-in infinite;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.page-in {
+  animation: page-in 0.28s ease-out both;
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+.bob {
+  animation: bob 2.6s ease-in-out infinite;
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.pop {
+  animation: pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+@keyframes orbit {
+  from {
+    transform: rotate(0deg) translateX(var(--r, 120px)) rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg) translateX(var(--r, 120px)) rotate(-360deg);
+  }
+}
+.orbit {
+  animation: orbit var(--d, 4s) linear infinite;
+}
+
+@keyframes coin-spin {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(360deg);
+  }
+}
+.coin-spin {
+  animation: coin-spin 1.1s linear infinite;
+}
+
+@keyframes ring {
+  from {
+    box-shadow: 0 0 0 0 rgb(45 212 160 / 0.55);
+  }
+  to {
+    box-shadow: 0 0 0 18px rgb(45 212 160 / 0);
+  }
+}
+.ring {
+  animation: ring 0.7s ease-out;
+}
+
+@keyframes confetti {
+  0% {
+    transform: translate3d(0, -20px, 0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--x, 0px), 105dvh, 0) rotate(var(--r, 540deg));
+    opacity: 0.9;
+  }
+}
+.confetti {
+  animation: confetti var(--t, 2.6s) cubic-bezier(0.25, 0.6, 0.4, 1) var(--w, 0s) both;
+}
+
+@keyframes av-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.08);
+  }
+}
+.av-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: av-blink 4.2s infinite;
+}
+
+@keyframes av-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.025);
+  }
+}
+.av-breathe {
+  transform-origin: 60px 120px;
+  animation: av-breathe 3.8s ease-in-out infinite;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.fade-in {
+  animation: fade-in 0.25s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .skeleton,
+  .t-ink,
+  .w-twinkle,
+  .w-drift,
+  .w-smoke,
+  .w-flame,
+  .w-sway,
+  .w-float,
+  .w-burst,
+  .dot,
+  .coin-drop,
+  .page-in,
+  .bob,
+  .pop,
+  .orbit,
+  .coin-spin,
+  .ring,
+  .confetti,
+  .av-blink,
+  .av-breathe,
+  .fade-in {
+    animation: none;
+  }
+}
+
+/* Al imprimir o guardar como PDF: fondo blanco, sin navegación */
+@media print {
+  :root {
+    --color-bg: #ffffff;
+    --color-surface: #f6f6f6;
+    --color-elevated: #ececec;
+    --color-line: #d8d8d8;
+    --color-ink: #111111;
+    --color-muted: #555555;
+  }
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+  nav,
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+/* ───────────── Escenas ilustradas (inicio, carga, vacíos y éxito) ───────────── */
+
+@keyframes sc-slide {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes sc-dash {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: -48px 0;
+  }
+}
+@keyframes sc-hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+@keyframes sc-floatcoin {
+  0% {
+    transform: translate(0, 0) rotate(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-120px, -26px) rotate(360deg);
+    opacity: 0;
+  }
+}
+@keyframes sc-fall {
+  0% {
+    transform: translateY(-10px) rotate(0);
+    opacity: 0;
+  }
+  15%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(78px) rotate(260deg);
+    opacity: 0;
+  }
+}
+@keyframes sc-pop {
+  0% {
+    transform: scale(0.2) rotate(-20deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.15) rotate(4deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(-4deg);
+    opacity: 1;
+  }
+}
+@keyframes sc-draw {
+  from {
+    stroke-dashoffset: 60;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes sc-confetti {
+  0% {
+    transform: translate(0, 0) rotate(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x), var(--y)) rotate(var(--r));
+    opacity: 0;
+  }
+}
+@keyframes sc-wiggle {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+}
+@keyframes sc-fill {
+  from {
+    transform: scale(0.4);
+    opacity: 0.3;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes sc-stripes {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 32px 0;
+  }
+}
+
+.sc-slide {
+  animation: sc-slide 14s linear infinite;
+}
+.sc-ground {
+  background-image: repeating-linear-gradient(90deg, #0b0b0d 0 24px, transparent 24px 48px);
+  animation: sc-dash 0.9s linear infinite;
+}
+.sc-hop {
+  animation: sc-hop 0.7s ease-in-out infinite;
+}
+.sc-hop-slow {
+  animation: sc-hop 1.6s ease-in-out infinite;
+}
+.sc-float {
+  animation: sc-floatcoin 2.4s ease-out var(--d, 0s) infinite;
+}
+.sc-fall {
+  animation: sc-fall 1.5s ease-in var(--d, 0s) infinite;
+}
+.sc-pop {
+  animation: sc-pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.sc-draw {
+  stroke-dasharray: 60;
+  animation: sc-draw 0.45s ease-out 0.3s both;
+}
+.sc-confetti {
+  animation: sc-confetti 0.9s ease-out var(--d, 0.35s) both;
+}
+.sc-wiggle {
+  animation: sc-wiggle 1.2s ease-in-out infinite;
+  transform-origin: 50% 90%;
+}
+.sc-fill {
+  animation: sc-fill 0.4s ease-out both;
+}
+.sc-stripes {
+  background-image: repeating-linear-gradient(45deg, #f5a524 0 8px, #ffcf66 8px 16px);
+  background-size: 32px 100%;
+  animation: sc-stripes 0.6s linear infinite;
+}
+
+/* Moneda con contorno de tinta */
+.sc-coin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 3px solid #0b0b0d;
+  background: radial-gradient(circle at 30% 30%, #ffe08a, #f5a524 60%, #c47d0e);
+  color: #7a4a05;
+  font-weight: 900;
+  font-family: var(--font-display);
+  box-shadow: 2px 2px 0 #0b0b0d;
+}
+.sc-coin.off {
+  background: transparent;
+  border-style: dashed;
+  border-color: var(--stroke);
+  box-shadow: none;
+  color: transparent;
+  opacity: 0.5;
+}
+
+/* Halo detrás de un personaje recortado: las patas negras se ven también sobre fondo oscuro */
+.sc-spot {
+  background: radial-gradient(circle, rgb(247 238 218 / 0.42) 0%, rgb(247 238 218 / 0.16) 45%, transparent 70%);
+}
+:root[data-theme='light'] .sc-spot {
+  background: radial-gradient(circle, rgb(37 131 116 / 0.1) 0%, transparent 65%);
+}
+
+/* Tití: parpadea, mueve la cola, respira y (dormido) suelta zzz */
+.titi-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: titi-blink 4.2s infinite;
+}
+.titi-tail {
+  transform-origin: 138px 164px;
+  animation: titi-tail 2.6s ease-in-out infinite alternate;
+}
+.titi-body {
+  transform-origin: 100px 188px;
+  animation: titi-breathe 3.4s ease-in-out infinite;
+}
+.titi-z {
+  animation: titi-z 2.4s ease-in-out infinite;
+}
+@keyframes titi-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes titi-tail {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+@keyframes titi-breathe {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(1.018);
+  }
+}
+@keyframes titi-z {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: translateY(2px);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .titi-eyes,
+  .titi-tail,
+  .titi-body,
+  .titi-z {
+    animation: none;
+  }
+  .sc-slide,
+  .sc-ground,
+  .sc-hop,
+  .sc-hop-slow,
+  .sc-pop,
+  .sc-draw,
+  .sc-wiggle,
+  .sc-fill,
+  .sc-stripes {
+    animation: none;
+  }
+  /* sin movimiento, las monedas y el confeti sueltos solo estorban */
+  .sc-float,
+  .sc-fall,
+  .sc-confetti {
+    display: none;
+  }
+}

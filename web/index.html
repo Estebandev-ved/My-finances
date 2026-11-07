@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Myfinance — tus finanzas, a tu manera</title>
+<meta name="description" content="Myfinance: la app para que los jóvenes en Colombia entiendan su plata, ahorren y construyan hábitos jugando.">
+<meta name="theme-color" content="#0B0B0D">
+<link rel="icon" href="favicon.svg">
+<script src="firebase-config.js"></script>
+<style>
+:root{--bg:#0b1011;--card:#131a1b;--line:#243032;--text:#f1f4f3;--muted:#9aa8a6;--brand:#258374;--brand-soft:#5cc4b2;--ok:#5fd3a5;--gold:#e3b341;--warm:#e58a74;--glass:rgba(19,26,27,.62)}
+@media (prefers-color-scheme:light){:root{--bg:#f2f6f5;--card:#ffffff;--line:#cfdcd9;--text:#12201e;--muted:#566763;--brand:#1f7a6c;--brand-soft:#1f7a6c;--ok:#17855a;--gold:#a87a00;--warm:#b8533b;--glass:rgba(255,255,255,.7)}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;min-height:60px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem;color:inherit;text-decoration:none}
+.logo img{width:34px;height:34px;border-radius:10px}
+nav{display:none}
+@media(min-width:720px){nav{display:flex;gap:22px}}
+nav a{color:var(--muted);text-decoration:none;font-size:.95rem}
+nav a:hover{color:var(--text)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:14px;font:inherit;font-weight:700;text-decoration:none;border:1px solid var(--line);color:var(--text);background:var(--glass);backdrop-filter:blur(6px);cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s}
+.btn:hover{border-color:var(--brand-soft);transform:translateY(-2px)}
+.btn.primary{background:linear-gradient(135deg,var(--brand),#2fa592);border-color:transparent;color:#fff;box-shadow:0 0 0 0 rgba(92,196,178,.5),0 8px 28px -6px rgba(37,131,116,.7);animation:pulse 2.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(92,196,178,.45),0 8px 28px -6px rgba(37,131,116,.7)}70%{box-shadow:0 0 0 14px rgba(92,196,178,0),0 8px 28px -6px rgba(37,131,116,.7)}100%{box-shadow:0 0 0 0 rgba(92,196,178,0),0 8px 28px -6px rgba(37,131,116,.7)}}
+.btn.small{min-height:40px;padding:0 16px;box-shadow:none;font-size:.9rem}
+.btn[aria-disabled=true]{opacity:.6;cursor:default;box-shadow:none}
+.hero{display:grid;gap:28px;align-items:center;padding:44px 0 56px}
+@media(min-width:760px){.hero{grid-template-columns:1.25fr .75fr}}
+.pill{display:inline-block;font-size:.8rem;font-weight:700;padding:4px 12px;border-radius:99px;border:1px solid var(--line);color:var(--muted);margin-bottom:14px}
+h1{font-size:clamp(2.1rem,7vw,3.4rem);line-height:1.08;margin:0 0 16px}
+h1 span{color:var(--brand-soft)}
+.lead{color:var(--muted);font-size:1.1rem;margin:0 0 24px;max-width:520px}
+.btns{display:flex;flex-wrap:wrap;gap:14px}
+.sub{color:var(--muted);font-size:.85rem;margin:14px 0 0}
+section.block{padding:52px 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(1.5rem,4vw,2rem);margin:0 0 8px}
+.intro{color:var(--muted);margin:0 0 28px;max-width:560px}
+.grid{display:grid;gap:16px}
+@media(min-width:760px){.grid.c3{grid-template-columns:repeat(3,1fr)}.grid.c2{grid-template-columns:repeat(2,1fr)}}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:20px}
+.card h3{margin:0 0 6px;font-size:1.1rem}
+.card p{margin:0;color:var(--muted)}
+.ico{width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--brand) 18%,transparent);display:grid;place-items:center;font-size:1.4rem;margin-bottom:12px}
+.tag{display:inline-block;font-size:.75rem;font-weight:800;color:var(--brand-soft);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px}
+.steps{counter-reset:s;list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.steps li{counter-increment:s;display:flex;gap:14px;align-items:flex-start;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 16px}
+.steps li::before{content:counter(s);flex:none;width:32px;height:32px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;display:grid;place-items:center}
+.steps b{display:block}
+.steps span{color:var(--muted);font-size:.95rem}
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tab{min-height:44px;padding:0 18px;border-radius:99px;border:2px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-weight:700;cursor:pointer}
+.tab[aria-selected=true]{border-color:var(--brand);color:var(--text);background:color-mix(in srgb,var(--brand) 14%,transparent)}
+.panel[hidden]{display:none}
+.rv-stars{color:#f5b301;letter-spacing:2px;font-size:1.05rem}
+.rv-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.rv-head b{font-size:1.6rem}
+.rv-card p{color:var(--text);margin:8px 0 10px}
+.rv-card small{color:var(--muted)}
+#resenas[hidden]{display:none}
+.dl{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-bottom:22px}
+#apkState{font-size:.9rem;color:var(--muted);margin:0}
+#apkState.ok{color:var(--ok)}
+#apkState.err{color:var(--brand-soft)}
+progress{width:100%;max-width:340px;height:10px}
+details{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:0 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:700;min-height:52px;display:flex;align-items:center;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";margin-left:auto;font-size:1.4rem;color:var(--brand-soft)}
+details[open] summary::after{content:"–"}
+details p{margin:0 0 16px;color:var(--muted)}
+.cta{text-align:center;padding:56px 0}
+footer{padding:28px 0 90px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line)}
+.sticky{position:fixed;left:0;right:0;bottom:0;padding:10px 16px;background:var(--bg);border-top:1px solid var(--line);display:none;z-index:9}
+.sticky .btn{width:100%}
+@media(max-width:719px){.sticky.show{display:block}}
+:focus-visible{outline:3px solid var(--brand-soft);outline-offset:2px}
+.shots{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 4px 18px;margin:0 -4px}
+.shot{flex:0 0 232px;scroll-snap-align:center;margin:0}
+.shot h3{font-size:1rem;margin:14px 0 2px;text-align:center}
+.shot p.cap{margin:0;color:var(--muted);font-size:.85rem;text-align:center}
+.phone{background:#0b1011;color:#f1f4f3;border:2px solid var(--line);border-radius:30px;padding:14px 12px 12px;box-shadow:5px 5px 0 var(--brand);height:430px;overflow:hidden;position:relative;font-size:12px;line-height:1.35}
+.phone .notch{width:70px;height:6px;background:#2a2a31;border-radius:6px;margin:0 auto 10px}
+.phone .hi{font-weight:800;font-size:15px;margin-bottom:8px}
+.phone .mut{color:#a5a09a}
+.phone .hero{background:linear-gradient(160deg,#0f3a34,#16161a 70%);border:2px solid #cfe3df;border-radius:14px;padding:12px;box-shadow:3px 3px 0 #258374;display:block;margin-bottom:10px}
+.phone .big{font-size:26px;font-weight:800;letter-spacing:-.5px;margin-top:2px}
+.phone .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.phone .mini{border-radius:6px 18px 6px 18px;padding:9px 10px}
+.phone .inc{background:rgba(95,211,165,.16)}
+.phone .exp{background:rgba(229,138,116,.16)}
+.phone .inc b{color:#5fd3a5}
+.phone .exp b{color:#e58a74}
+.phone .tk{background:#16161a;border:1.5px solid #cfe3df;border-radius:6px;padding:9px 10px;margin-bottom:10px}
+.phone .bar{height:6px;border-radius:6px;background:#1f1f25;overflow:hidden;margin-top:6px}
+.phone .bar i{display:block;height:100%;background:#258374;border-radius:6px}
+.phone .li{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #2a2a32}
+.phone .dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:14px}
+.phone .li .t{flex:1;min-width:0}
+.phone .li .t b{display:block;font-size:12px}
+.phone .neg{color:#e58a74;font-weight:700}
+.phone .pos{color:#5fd3a5;font-weight:700}
+.phone .day{display:flex;justify-content:space-between;color:#a5a09a;font-size:10px;text-transform:uppercase;letter-spacing:.06em;margin:6px 0 0}
+.phone .goal{background:#16161a;border:1px solid #2a2a32;border-left:5px solid #5cc4b2;border-radius:3px;padding:10px;margin-bottom:9px}
+.phone .nav{position:absolute;left:12px;right:12px;bottom:10px;background:#1f1f25;border:1px solid #2a2a32;border-radius:99px;display:flex;justify-content:space-around;padding:6px 4px;font-size:10px;color:#a5a09a}
+.phone .nav .on{color:#5cc4b2;font-weight:700}
+.phone .badge{display:flex;align-items:center;gap:8px;background:#16161a;border:1px solid #2a2a32;border-radius:12px;padding:9px;margin-bottom:8px}
+.phone .lvl{background:#258374;color:#fff;border-radius:99px;font-weight:800;padding:2px 9px;font-size:11px}
+.ico{color:var(--brand-soft)}
+.phone .dot{color:#f4efe6}
+.phone svg{vertical-align:-3px}
+.phone .lvl{display:inline-block}
+.note-demo{color:var(--muted);font-size:.8rem;text-align:center;margin:4px 0 0}
+
+/* ===== Capa futurista e interactiva ===== */
+body{overflow-x:hidden}
+#fxcanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.aurora{position:fixed;inset:-20% -10% auto -10%;height:90vh;z-index:0;pointer-events:none;filter:blur(70px);opacity:.55}
+.aurora i{position:absolute;border-radius:50%;animation:drift 18s ease-in-out infinite alternate}
+.aurora i:nth-child(1){width:46vw;height:46vw;left:4%;top:0;background:#258374}
+.aurora i:nth-child(2){width:38vw;height:38vw;right:6%;top:8%;background:#3a6fd8;animation-delay:-6s;opacity:.7}
+.aurora i:nth-child(3){width:30vw;height:30vw;left:38%;top:30%;background:#e3b341;animation-delay:-11s;opacity:.35}
+@keyframes drift{to{transform:translate(8vw,6vh) scale(1.15)}}
+@media (prefers-color-scheme:light){.aurora{opacity:.28}}
+main,header,footer,.sticky{position:relative;z-index:1}
+header{position:sticky}
+.grid-bg{position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:44px 44px;opacity:.35;mask-image:radial-gradient(ellipse at 50% 30%,#000 25%,transparent 72%);-webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 25%,transparent 72%)}
+.hero{position:relative;padding-top:56px}
+h1 span{background:linear-gradient(90deg,var(--brand-soft),var(--gold),var(--brand-soft));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:200% 0}}
+.pill{background:var(--glass);backdrop-filter:blur(6px)}
+.pill::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:8px;box-shadow:0 0 10px var(--ok);animation:blink 1.8s infinite}
+@keyframes blink{50%{opacity:.3}}
+.card,details,.steps li{background:var(--glass);backdrop-filter:blur(8px);border:1px solid var(--line);position:relative;overflow:hidden;transition:transform .25s,border-color .25s}
+.card::before,.steps li::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(92,196,178,.18),transparent 70%)}
+.card:hover::before,.steps li:hover::after{opacity:1}
+.card:hover{border-color:color-mix(in srgb,var(--brand-soft) 55%,var(--line))}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.aurora i,h1 span,.btn.primary,.pill::before{animation:none}#fxcanvas{display:none}}
+
+/* demo jugable del hero */
+.demo{position:relative;justify-self:center;width:100%;max-width:310px;perspective:900px}
+.demo-glow{position:absolute;inset:8% -6% -6%;background:radial-gradient(circle,rgba(92,196,178,.45),transparent 65%);filter:blur(34px);z-index:-1}
+.tilt{background:linear-gradient(170deg,#101a1a,#0b1011);color:#f1f4f3;border:1px solid #2c3d3d;border-radius:34px;padding:16px 14px 14px;box-shadow:0 30px 70px -20px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.07);transition:transform .15s ease-out;will-change:transform;font-size:13px;line-height:1.35}
+.tilt .notch{width:70px;height:6px;background:#26393a;border-radius:6px;margin:0 auto 12px}
+.d-top{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:15px}
+.d-streak{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:3px 9px;border-radius:99px;background:rgba(227,179,65,.15);color:var(--gold)}
+.d-streak.hot{animation:pop .5s}
+.d-bal{margin:12px 0 4px;background:linear-gradient(160deg,#0f3a34,#131c1d 70%);border:1px solid #2c4a46;border-radius:18px;padding:12px 14px}
+.d-bal small{display:block;color:#9aa8a6;font-size:10px;letter-spacing:.09em}
+.d-bal b{display:block;font-size:30px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.d-titi{display:flex;align-items:center;gap:10px;margin:8px 0}
+.d-titi img{width:62px;height:62px;object-fit:contain;transition:transform .3s}
+.d-titi img.bump{animation:pop .5s}
+.d-bubble{flex:1;background:#172323;border:1px solid #2c3d3d;border-radius:14px 14px 14px 4px;padding:8px 10px;font-size:12px;min-height:46px;display:flex;align-items:center}
+.d-xp{display:flex;align-items:center;gap:8px;font-size:11px;color:#9aa8a6;margin-bottom:8px}
+.d-xp .bar{flex:1;height:8px;border-radius:8px;background:#1b2829;overflow:hidden}
+.d-xp .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#258374,#5fd3a5);border-radius:8px;transition:width .5s cubic-bezier(.2,.9,.3,1.2)}
+.lvl-pill{background:var(--brand);color:#fff;font-weight:800;border-radius:99px;padding:1px 9px}
+.d-goal{font-size:11px;color:#9aa8a6;margin-bottom:8px}
+.d-goal .bar{height:6px;border-radius:6px;background:#1b2829;overflow:hidden;margin-top:4px}
+.d-goal .bar i{display:block;height:100%;width:0;background:var(--gold);border-radius:6px;transition:width .5s}
+.d-chips{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.d-chip{min-height:40px;border-radius:12px;border:1px solid #2c3d3d;background:#142021;color:#f1f4f3;font:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:transform .15s,background .2s,border-color .2s;padding:4px 6px}
+.d-chip:hover{border-color:#5cc4b2;background:#193030}
+.d-chip:active{transform:scale(.94)}
+.d-chip.in{color:#5fd3a5}
+.d-chip.out{color:#e58a74}
+.d-chip.sv{color:#e3b341}
+.d-list{list-style:none;margin:0;padding:0;height:78px;overflow:hidden;font-size:12px}
+.d-list li{display:flex;justify-content:space-between;padding:5px 2px;border-bottom:1px solid #1f2d2e;animation:slidein .35s}
+.d-list .neg{color:#e58a74;font-weight:700}.d-list .pos{color:#5fd3a5;font-weight:700}.d-list .sav{color:#e3b341;font-weight:700}
+@keyframes slidein{from{opacity:0;transform:translateX(-14px)}}
+@keyframes pop{40%{transform:scale(1.25)}}
+.demo-hint{text-align:center;color:var(--muted);font-size:.8rem;margin:14px 0 0}
+.lvlup{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;background:linear-gradient(135deg,var(--gold),#f3d26b);color:#2a1d00;font-weight:900;padding:10px 20px;border-radius:99px;box-shadow:0 10px 40px rgba(227,179,65,.55);z-index:3;white-space:nowrap}
+.lvlup.go{animation:lvl 1.6s ease forwards}
+@keyframes lvl{15%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}80%{opacity:1;transform:translate(-50%,-80%) scale(1)}100%{opacity:0;transform:translate(-50%,-110%) scale(1)}}
+
+/* juega con tu plata */
+.lab{display:grid;gap:18px}
+@media(min-width:860px){.lab{grid-template-columns:1fr 1fr}}
+.lab .card{padding:22px}
+.lab h3{font-size:1.2rem;margin:0 0 4px}
+.lab .hint{color:var(--muted);font-size:.9rem;margin:0 0 16px}
+.chipset{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chipset button{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:.88rem;cursor:pointer;transition:.2s}
+.chipset button[aria-pressed=true]{border-color:var(--brand-soft);color:var(--text);background:color-mix(in srgb,var(--brand) 22%,transparent)}
+.ctl{display:block;margin:12px 0 4px;font-size:.9rem;color:var(--muted)}
+.ctl b{color:var(--text);float:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--brand-soft);height:28px;cursor:pointer}
+.result{margin-top:14px;padding:14px;border-radius:14px;background:color-mix(in srgb,var(--brand) 14%,transparent);border:1px solid color-mix(in srgb,var(--brand-soft) 35%,var(--line))}
+.result .big{font-size:1.8rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.result small{color:var(--muted)}
+.spark{width:100%;height:84px;margin-top:10px;display:block}
+.spark path.area{fill:url(#sg);opacity:.5}
+.spark path.line{fill:none;stroke:var(--brand-soft);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:var(--len,600);stroke-dashoffset:0;transition:d .3s}
+.stack{display:flex;height:26px;border-radius:99px;overflow:hidden;margin-top:16px;background:var(--line);gap:3px}
+.stack i{display:block;height:100%;transition:width .35s;min-width:0}
+.donutbox{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.donut{width:150px;height:150px;flex:none;transform:rotate(-90deg)}
+.donut circle{fill:none;stroke-width:16;transition:stroke-dasharray .35s,stroke-dashoffset .35s}
+.legend{list-style:none;padding:0;margin:0;flex:1;min-width:150px;display:grid;gap:6px;font-size:.92rem}
+.legend li{display:flex;align-items:center;gap:8px}
+.legend i{width:10px;height:10px;border-radius:3px;flex:none}
+.legend b{margin-left:auto;font-variant-numeric:tabular-nums}
+.tiny-titi{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:.92rem}
+.tiny-titi img{width:54px;height:54px;object-fit:contain}
+.tiny-titi p{margin:0;background:var(--glass);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:8px 12px}
+.marq{overflow:hidden;border-block:1px solid var(--line);background:var(--glass);backdrop-filter:blur(6px);padding:12px 0;white-space:nowrap;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marq div{display:inline-flex;gap:38px;animation:marq 32s linear infinite;padding-left:38px;color:var(--muted);font-weight:700}
+.marq span::before{content:"◆";color:var(--brand-soft);margin-right:12px;font-size:.7rem}
+@keyframes marq{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.marq div{animation:none}}
+.phone{box-shadow:0 18px 50px -18px rgba(0,0,0,.6);transition:transform .25s}
+.shot:hover .phone{transform:translateY(-8px) rotate(-1deg)}
+
+/* esquinas rectas con marcas en las puntas (menos redondo, más técnico) */
+.card,details,.steps li,.result,.d-bal,.d-bubble,.tiny-titi p{border-radius:4px}
+.btn{border-radius:6px}
+.card::after{content:"";position:absolute;inset:0;pointer-events:none;background:
+ linear-gradient(var(--brand-soft),var(--brand-soft)) top left/16px 2px no-repeat,
+ linear-gradient(var(--brand-soft),var(--brand-soft)) top left/2px 16px no-repeat,
+ linear-gradient(var(--brand-soft),var(--brand-soft)) bottom right/16px 2px no-repeat,
+ linear-gradient(var(--brand-soft),var(--brand-soft)) bottom right/2px 16px no-repeat;opacity:.8;transition:opacity .3s}
+.card:hover::after{opacity:1}
+.ico{border-radius:4px}
+.steps li::before{border-radius:4px}
+
+/* toda la web: esquinas casi rectas */
+.tab,.pill,.chipset button,.lvl-pill,.d-streak,.stack,.lvlup,.phone .nav,.phone .lvl{border-radius:3px}
+.d-chip,.d-goal .bar,.d-goal .bar i,.d-xp .bar,.d-xp .bar i,.bar,.bar i,progress{border-radius:2px}
+.tilt{border-radius:14px}
+.phone{border-radius:12px}
+.phone .hero,.phone .tk,.phone .badge,.phone .goal,.phone .mini,.phone .dot{border-radius:3px}
+.logo img{border-radius:4px}
+.dot{border-radius:3px}
+input[type=range]{border-radius:0}
+</style>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<canvas id="fxcanvas" aria-hidden="true"></canvas>
+<header>
+  <div class="wrap">
+    <a class="logo" href="#top"><img src="pwa-192.png" alt="" width="34" height="34">Myfinance</a>
+    <nav aria-label="Secciones"><a href="#que-es">Qué es</a><a href="#juega">Juega</a><a href="#pantallas">La app</a><a href="#como">Cómo funciona</a><a href="#vision">Quiénes somos</a><a href="#preguntas">Preguntas</a></nav>
+    <a class="btn small primary" href="#descargar">Descargar</a>
+  </div>
+</header>
+
+<main id="top">
+<div class="grid-bg" aria-hidden="true" style="height:760px"></div>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <span class="pill">Para jóvenes de 18 a 30 años · Colombia</span>
+      <h1>Entiende tu plata y haz que <span>rinda más</span>.</h1>
+      <p class="lead">Anota lo que te entra y lo que gastas, ponte metas y avanza jugando. Sirve igual si vives de mesada, sueldo o rebusque.</p>
+      <div class="btns">
+        <a class="btn primary" id="heroCta" href="#descargar">Empezar gratis</a>
+        <a class="btn" href="#como">Ver cómo funciona</a>
+      </div>
+      <p class="sub" id="heroSub">Gratis para los primeros usuarios. Sin tarjeta.</p>
+    </div>
+    <div class="demo" id="demo">
+      <div class="demo-glow"></div>
+      <div class="tilt" id="tilt" role="group" aria-label="Demo interactiva de Myfinance con datos de ejemplo">
+        <div class="notch"></div>
+        <div class="d-top"><span>¡Quiubo!</span><span class="d-streak" id="dStreak"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"></path></svg><span id="dStreakN">0</span> días</span></div>
+        <div class="d-bal"><small>SALDO DE EJEMPLO</small><b id="dBal">$ 500.000</b></div>
+        <div class="d-titi"><img id="dTiti" src="email/titi-neutral.png" alt="Tití, la mascota de Myfinance" width="62" height="62"><div class="d-bubble" id="dSay" aria-live="polite">Toca un botón y mira qué pasa.</div></div>
+        <div class="d-xp"><span class="lvl-pill" id="dLvl">Nv 1</span><span class="bar"><i id="dXp"></i></span><span id="dXpT">0/100</span></div>
+        <div class="d-goal"><span>Meta: Celular nuevo · <b id="dGoalT">$ 0 de $ 100.000</b></span><div class="bar"><i id="dGoal"></i></div></div>
+        <div class="d-chips">
+          <button class="d-chip out" data-k="out" data-v="18000" data-n="Almuerzo">Almuerzo −18.000</button>
+          <button class="d-chip out" data-k="out" data-v="42000" data-n="Cine con amigos">Cine −42.000</button>
+          <button class="d-chip sv" data-k="sv" data-v="20000" data-n="A la meta">Ahorrar +20.000</button>
+          <button class="d-chip in" data-k="in" data-v="100000" data-n="Mesada extra">Mesada +100.000</button>
+        </div>
+        <ul class="d-list" id="dList" aria-label="Movimientos de ejemplo"></ul>
+        <div class="lvlup" id="dLvlUp">¡Subiste de nivel!</div>
+      </div>
+      <p class="demo-hint">Pruébala: es una demo, sin datos reales.</p>
+    </div>
+  </div>
+</div>
+
+<div class="marq" aria-hidden="true"><div id="marq"><span>Anota en segundos</span><span>Rachas diarias</span><span>Metas con barra de progreso</span><span>Retos con amigos</span><span>Coach sin juzgarte</span><span>Tu mundo que crece</span><span>Negocio aparte de lo personal</span><span>Pega el mensaje del banco</span></div></div>
+
+<section class="block" id="que-es"><div class="wrap">
+  <h2>Qué puedes hacer</h2>
+  <p class="intro">Todo en un solo lugar, explicado sin palabras raras.</p>
+  <div class="grid c3">
+    <div class="card"><div class="ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pencil" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path><path d="m15 5 4 4"></path></svg></div><h3>Anota en segundos</h3><p>Gastos, ingresos y ventas. O pega el mensaje del banco y listo.</p></div>
+    <div class="card"><div class="ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg></div><h3>Cuenta desde tu día de pago</h3><p>Mesada, quincena o sueldo: tu mes empieza cuando te llega la plata.</p></div>
+    <div class="card"><div class="ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-target" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg></div><h3>Metas que sí se cumplen</h3><p>Apartas poco a poco y ves cuánto falta para cada una.</p></div>
+    <div class="card"><div class="ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trophy" aria-hidden="true"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"></path><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"></path><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"></path><path d="M4 22h16"></path><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"></path><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"></path></svg></div><h3>Aprende jugando</h3><p>Logros, rachas, retos con amigos y un mundo que crece contigo.</p></div>
+    <div class="card"><div class="ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shopping-bag" aria-hidden="true"><path d="M16 10a4 4 0 0 1-8 0"></path><path d="M3.103 6.034h17.794"></path><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"></path></svg></div><h3>Para tu negocio</h3><p>Ventas, inventario y costos separados de tu plata personal.</p></div>
+    <div class="card"><div class="ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-circle" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path></svg></div><h3>Un coach sin juzgarte</h3><p>Consejos según tus propios números, en lenguaje de calle.</p></div>
+  </div>
+</div></section>
+
+<section class="block" id="juega"><div class="wrap">
+  <h2>Juega con tu plata</h2>
+  <p class="intro">Dos minijuegos para ver qué pasa con tu dinero antes de anotar nada. Son ejemplos educativos: no piden datos ni tocan tu plata.</p>
+  <div class="lab">
+
+    <div class="card reveal" id="labGoal">
+      <h3>¿En cuánto llegas a tu meta?</h3>
+      <p class="hint">Elige una meta y mueve lo que apartarías al mes.</p>
+      <div class="chipset" id="goalChips" role="group" aria-label="Meta">
+        <button type="button" data-g="1200000" data-n="tu celular nuevo" aria-pressed="true">Celular</button>
+        <button type="button" data-g="900000" data-n="tu viaje" aria-pressed="false">Viaje</button>
+        <button type="button" data-g="800000" data-n="tu colchón de imprevistos" aria-pressed="false">Colchón</button>
+        <button type="button" data-g="4000000" data-n="tu moto" aria-pressed="false">Moto</button>
+      </div>
+      <label class="ctl" for="rSave">Aparto cada mes <b id="vSave"></b></label>
+      <input type="range" id="rSave" min="10000" max="500000" step="10000" value="80000">
+      <label class="ctl" for="rCrav">Me ahorro en antojos por semana <b id="vCrav"></b></label>
+      <input type="range" id="rCrav" min="0" max="60000" step="2000" value="10000">
+      <div class="result">
+        <div class="big" id="gOut">—</div>
+        <small id="gSub"></small>
+        <svg class="spark" id="gSpark" viewBox="0 0 300 84" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cc4b2"/><stop offset="1" stop-color="#5cc4b2" stop-opacity="0"/></linearGradient></defs><path class="area" id="gArea"/><path class="line" id="gLine"/></svg>
+      </div>
+      <p class="sub">Cuenta simple, sin intereses ni rendimientos.</p>
+    </div>
+
+    <div class="card reveal" id="labSplit">
+      <h3>Reparte tu mesada</h3>
+      <p class="hint">Mueve los controles y mira cómo queda cada parte.</p>
+      <label class="ctl" for="rInc">Me entra al mes <b id="vInc"></b></label>
+      <input type="range" id="rInc" min="200000" max="3000000" step="50000" value="900000">
+      <label class="ctl" for="rNeed">Necesidades (comida, transporte…) <b id="vNeed"></b></label>
+      <input type="range" id="rNeed" min="20" max="80" step="1" value="50">
+      <label class="ctl" for="rSav">Ahorro <b id="vSav"></b></label>
+      <input type="range" id="rSav" min="0" max="50" step="1" value="20">
+      <div class="stack" role="img" aria-label="Barra de tu reparto"><i id="bN" style="background:#5cc4b2"></i><i id="bW" style="background:#e58a74"></i><i id="bS" style="background:#e3b341"></i></div>
+      <ul class="legend" style="margin-top:14px">
+        <li><i style="background:#5cc4b2"></i>Necesidades<b id="aNeed"></b></li>
+        <li><i style="background:#e58a74"></i>Gustos<b id="aWant"></b></li>
+        <li><i style="background:#e3b341"></i>Ahorro<b id="aSav"></b></li>
+      </ul>
+      <div class="tiny-titi"><img id="splitTiti" src="email/titi-happy.png" alt="" width="54" height="54"><p id="splitSay" aria-live="polite"></p></div>
+    </div>
+
+  </div>
+</div></section>
+
+<section class="block" id="pantallas"><div class="wrap">
+  <h2>Así se ve por dentro</h2>
+  <p class="intro">Una app clara: tu saldo primero, tu próximo pago a la vista y tus gastos con su ícono.</p>
+  <div class="shots" role="list">
+
+    <figure class="shot" role="listitem">
+      <div class="phone" aria-label="Pantalla de inicio de Myfinance con datos de ejemplo">
+        <div class="notch"></div>
+        <div class="hi">¡Quiubo, Sofi!</div>
+        <div class="hero"><span class="mut" style="font-size:10px;letter-spacing:.08em">PATRIMONIO TOTAL</span><div class="big">$ 1.284.500</div><span class="pos" style="font-size:10px">+8,4% en 30 días</span></div>
+        <div class="tk"><b>Tu próximo pago en 9 días</b><div class="mut">Puedes gastar unos $ 38.000 por día</div><div class="bar"><i style="width:68%"></i></div></div>
+        <div class="row2"><div class="mini inc"><span class="mut">Ingresos</span><br><b>+$ 900.000</b></div><div class="mini exp"><span class="mut">Gastos</span><br><b>−$ 412.300</b></div></div>
+        <div class="mut" style="text-align:center">Te sobran <b class="pos">$ 487.700</b> este mes</div>
+        <div class="nav"><span class="on">Inicio</span><span>Movim.</span><span>Ahorro</span><span>Más</span></div>
+      </div>
+      <h3>Inicio</h3><p class="cap">Saldo, próximo pago y el mes de un vistazo.</p>
+    </figure>
+
+    <figure class="shot" role="listitem">
+      <div class="phone" aria-label="Pantalla de movimientos con datos de ejemplo">
+        <div class="notch"></div>
+        <div class="hi">Movimientos</div>
+        <div class="day"><span>Hoy</span><span>Gastaste $ 27.500</span></div>
+        <div class="li"><span class="dot" style="background:rgba(229,138,116,.15)"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-utensils lucide-fork-knife" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg></span><span class="t"><b>Almuerzo</b><span class="mut">Comida · Nequi</span></span><span class="neg">−$ 18.000</span></div>
+        <div class="li"><span class="dot" style="background:rgba(229,138,116,.15)"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bus" aria-hidden="true"><path d="M8 6v6"></path><path d="M15 6v6"></path><path d="M2 12h19.6"></path><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"></path><circle cx="7" cy="18" r="2"></circle><path d="M9 18h5"></path><circle cx="16" cy="18" r="2"></circle></svg></span><span class="t"><b>Bus a la U</b><span class="mut">Transporte · Efectivo</span></span><span class="neg">−$ 9.500</span></div>
+        <div class="day"><span>Ayer</span><span>Gastaste $ 42.000</span></div>
+        <div class="li"><span class="dot" style="background:rgba(229,138,116,.15)"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-gamepad-2" aria-hidden="true"><line x1="6" x2="10" y1="11" y2="11"></line><line x1="8" x2="8" y1="9" y2="13"></line><line x1="15" x2="15.01" y1="12" y2="12"></line><line x1="18" x2="18.01" y1="10" y2="10"></line><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"></path></svg></span><span class="t"><b>Cine con amigos</b><span class="mut">Ocio · Nequi</span></span><span class="neg">−$ 42.000</span></div>
+        <div class="li"><span class="dot" style="background:rgba(95,211,165,.15)"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-hand-coins" aria-hidden="true"><path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"></path><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"></path><path d="m2 16 6 6"></path><circle cx="16" cy="9" r="2.9"></circle><circle cx="6" cy="5" r="3"></circle></svg></span><span class="t"><b>Mesada de noviembre</b><span class="mut">Mesada · Bancolombia</span></span><span class="pos">+$ 900.000</span></div>
+        <div class="nav"><span>Inicio</span><span class="on">Movim.</span><span>Ahorro</span><span>Más</span></div>
+      </div>
+      <h3>Movimientos</h3><p class="cap">Cada gasto con su ícono y lo que gastaste por día.</p>
+    </figure>
+
+    <figure class="shot" role="listitem">
+      <div class="phone" aria-label="Pantalla de metas con datos de ejemplo">
+        <div class="notch"></div>
+        <div class="hi">Mis metas</div>
+        <div class="goal"><b>Celular nuevo</b><div class="mut">$ 640.000 de $ 1.200.000</div><div class="bar"><i style="width:53%"></i></div></div>
+        <div class="goal" style="border-left-color:#5fd3a5"><b>Colchón de imprevistos</b><div class="mut">$ 300.000 de $ 800.000</div><div class="bar"><i style="width:38%;background:#5fd3a5"></i></div></div>
+        <div class="goal" style="border-left-color:#e3b341"><b>Viaje a Cartagena</b><div class="mut">$ 150.000 de $ 900.000</div><div class="bar"><i style="width:17%;background:#e3b341"></i></div></div>
+        <div class="mut" style="text-align:center;margin-top:10px">Apartando $ 40.000 al mes llegas en 11 meses</div>
+        <div class="nav"><span>Inicio</span><span>Movim.</span><span class="on">Ahorro</span><span>Más</span></div>
+      </div>
+      <h3>Metas</h3><p class="cap">Apartas poco a poco y ves cuánto falta.</p>
+    </figure>
+
+    <figure class="shot" role="listitem">
+      <div class="phone" aria-label="Pantalla de logros con datos de ejemplo">
+        <div class="notch"></div>
+        <div class="hi">Mis logros</div>
+        <div class="badge"><span class="lvl">Nivel 4</span><span><b>Ahorrador</b><br><span class="mut"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-flame" aria-hidden="true"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"></path></svg> 12 días de racha</span></span></div>
+        <div class="badge"><span class="dot" style="background:rgba(227,179,65,.2)"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-medal" aria-hidden="true"><path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"></path><path d="M11 12 5.12 2.2"></path><path d="m13 12 5.88-9.8"></path><path d="M8 7h8"></path><circle cx="12" cy="17" r="5"></circle><path d="M12 18v-2h-.5"></path></svg></span><span><b>Primera meta</b><br><span class="mut">Creaste tu primera meta</span></span></div>
+        <div class="badge"><span class="dot" style="background:rgba(95,211,165,.2)"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-flame" aria-hidden="true"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"></path></svg></span><span><b>Una semana seguida</b><br><span class="mut">7 días anotando</span></span></div>
+        <div class="badge"><span class="dot" style="background:rgba(92,196,178,.2)"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-swords" aria-hidden="true"><path d="m13 19 6-6"></path><path d="M14.5 17.5 3.586 6.586A2 2 0 013 5.172V3h2.172a2 2 0 011.414.586L17.5 14.5"></path><path d="m14.828 6.172 2.586-2.586A2 2 0 0118.828 3H21v2.172a2 2 0 01-.586 1.414l-2.586 2.586"></path><path d="m16 16 4 4"></path><path d="m19 21 2-2"></path><path d="m5 14 4 4"></path><path d="m5 21-2-2"></path><path d="M7.5 16.5 4 20"></path></svg></span><span><b>Reto con amigos</b><br><span class="mut">Ahorra más que tu parcero</span></span></div>
+        <div class="nav"><span>Inicio</span><span>Movim.</span><span>Ahorro</span><span class="on">Más</span></div>
+      </div>
+      <h3>Logros y retos</h3><p class="cap">Subes de nivel y compites con tus amigos.</p>
+    </figure>
+
+  </div>
+  <p class="note-demo">Pantallas con datos de ejemplo.</p>
+</div></section>
+
+<section class="block" id="como"><div class="wrap">
+  <h2>Empieza en 3 pasos</h2>
+  <p class="intro">En menos de dos minutos ya estás usándola.</p>
+  <ol class="steps">
+    <li><div><b>Instala o abre la app</b><span>En Android descarga el APK. En iPhone ábrela desde el navegador y agrégala a tu inicio.</span></div></li>
+    <li><div><b>Cuéntale cómo te entra la plata</b><span>Mesada, sueldo o rebusque, y qué día te pagan.</span></div></li>
+    <li><div><b>Anota tu primer movimiento</b><span>Con el monto y un toque basta. La app hace el resto.</span></div></li>
+  </ol>
+</div></section>
+
+<section class="block" id="descargar"><div class="wrap">
+  <h2>Descarga Myfinance</h2>
+  <p class="intro">Elige tu celular y te mostramos qué hacer.</p>
+  <div class="tabs" role="tablist" aria-label="Tu celular">
+    <button class="tab" role="tab" id="t-android" aria-controls="p-android" aria-selected="true">Android</button>
+    <button class="tab" role="tab" id="t-ios" aria-controls="p-ios" aria-selected="false">iPhone</button>
+  </div>
+
+  <div class="panel" id="p-android" role="tabpanel" aria-labelledby="t-android">
+    <div class="dl">
+      <button class="btn primary" id="apk" aria-disabled="true">Descargar para Android</button>
+      <progress id="apkProg" value="0" max="1" hidden></progress>
+      <p id="apkState" aria-live="polite">Revisando si hay una versión lista…</p>
+    </div>
+    <ol class="steps">
+      <li><div><b>Toca “Descargar para Android”</b><span>Se baja un archivo que termina en .apk.</span></div></li>
+      <li><div><b>Ábrelo desde tus descargas</b><span>Si Android lo pide, permite instalar apps desde tu navegador. Es normal.</span></div></li>
+      <li><div><b>Abre Myfinance</b><span>Inicia sesión y cuéntale cómo te entra la plata.</span></div></li>
+    </ol>
+  </div>
+
+  <div class="panel" id="p-ios" role="tabpanel" aria-labelledby="t-ios" hidden>
+    <div class="dl">
+      <a class="btn primary" id="webBtn" href="https://myfinance-gr23.web.app">Abrir Myfinance</a>
+    </div>
+    <ol class="steps">
+      <li><div><b>Ábrela en Safari</b><span>Toca el botón de arriba desde tu iPhone.</span></div></li>
+      <li><div><b>Toca “Compartir”</b><span>Es el cuadrado con la flecha hacia arriba, abajo en la pantalla.</span></div></li>
+      <li><div><b>Elige “Agregar a inicio”</b><span>Queda como cualquier otra app en tu pantalla.</span></div></li>
+    </ol>
+    <p class="sub">También funciona en cualquier navegador de computador.</p>
+  </div>
+</div></section>
+
+<section class="block" id="resenas" hidden><div class="wrap">
+  <h2>Lo que dicen los primeros usuarios</h2>
+  <p class="intro">Opiniones reales de personas que ya usan Myfinance. Cada una la escribió la propia persona y aceptó que se mostrara aquí.</p>
+  <div class="rv-head" id="rvHead"></div>
+  <div class="grid c3" id="rvList"></div>
+</div></section>
+
+<section class="block" id="vision"><div class="wrap">
+  <h2>Quiénes somos</h2>
+  <p class="intro">Creemos que manejar la plata se aprende, y que se aprende mejor cuando es fácil y hasta divertido.</p>
+  <div class="grid c2">
+    <div class="card"><span class="tag">Misión</span><h3>Que cualquier joven maneje su plata con confianza</h3><p>Hacemos las finanzas personales simples y cercanas para que los jóvenes de 18 a 30 años en Colombia decidan mejor con el dinero que de verdad les entra.</p></div>
+    <div class="card"><span class="tag">Visión</span><h3>Una generación con hábitos financieros sanos</h3><p>Ser el lugar donde los jóvenes aprenden, practican y celebran sus hábitos de dinero, y llegan al sistema financiero mejor preparados.</p></div>
+  </div>
+  <div class="grid c3" style="margin-top:16px">
+    <div class="card"><h3>Cercanía</h3><p>Hablamos como se habla en la calle, sin tecnicismos.</p></div>
+    <div class="card"><h3>Privacidad</h3><p>Tus datos son tuyos. Solo salen cifras anónimas, y con tu permiso.</p></div>
+    <div class="card"><h3>Educación</h3><p>Enseñamos a decidir mejor. No vendemos inversiones ni tocamos tu plata.</p></div>
+  </div>
+</div></section>
+
+<section class="block" id="preguntas"><div class="wrap">
+  <h2>Preguntas frecuentes</h2>
+  <p class="intro">Lo que casi todos preguntan antes de empezar.</p>
+  <details><summary>¿Myfinance toca o mueve mi plata?</summary><p>No. Solo te ayuda a llevar cuentas y a aprender. Nunca opera ni guarda dinero real tuyo.</p></details>
+  <details><summary>¿Cuesta algo?</summary><p>Los primeros usuarios la usan gratis, de por vida. Si algún día hay planes de pago, te lo contamos con tiempo.</p></details>
+  <details><summary>¿Por qué el APK pide permiso para instalar?</summary><p>Porque no se descarga de la tienda de Google. Android avisa siempre en esos casos. El archivo se verifica antes de entregártelo para confirmar que no llegó dañado.</p></details>
+  <details><summary>¿Tengo que descargar el APK cada vez que haya mejoras?</summary><p>No. La app se actualiza sola cada vez que la abres con internet: las mejoras te llegan al instante y te avisamos qué cambió. El APK solo se vuelve a descargar si cambiamos algo del instalador, y esta página te lo dirá.</p></details>
+  <details><summary>¿Cómo me entero de las novedades?</summary><p>Al abrir la app te sale un aviso de “¡Novedades!” con lo nuevo. Si activas las notificaciones, también te avisamos de tus pendientes y de tu racha.</p></details>
+  <details><summary>¿Tengo iPhone, qué hago?</summary><p>Abre la app web en Safari y agrégala a tu pantalla de inicio. Funciona igual que una app instalada.</p></details>
+  <details><summary>¿Qué pasa con mis datos?</summary><p>Se quedan en tu celular y, si lo activas, en una copia privada tuya. A terceros solo llegan cifras anónimas y agrupadas, y solo si das permiso.</p></details>
+</div></section>
+
+<section class="block cta"><div class="wrap">
+  <h2>Empieza hoy con tu primer movimiento</h2>
+  <p class="intro" style="margin:0 auto 24px">Dos minutos y ya sabes a dónde se va tu plata.</p>
+  <a class="btn primary" href="#descargar" id="ctaBottom">Descargar Myfinance</a>
+</div></section>
+</main>
+
+<footer><div class="wrap">Myfinance es una herramienta educativa. No es asesoría financiera ni de inversión, y nunca opera ni toca tu dinero. Contamos las visitas de esta página de forma anónima, sin datos personales. <a href="privacidad.html">Privacidad y términos</a>.</div></footer>
+
+<div class="sticky" id="sticky"><a class="btn primary" href="#descargar">Descargar Myfinance</a></div>
+
+<script type="module" src="js/fx.js?v=4"></script>
+<script type="module">
+import { trackVisit, bump, getApkMeta, fetchApk, getReviews } from './js/fb.js'
+
+const $ = (id) => document.getElementById(id)
+const ua = navigator.userAgent
+const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+
+function pick(which) {
+  for (const k of ['android', 'ios']) {
+    $('t-' + k).setAttribute('aria-selected', String(k === which))
+    $('p-' + k).hidden = k !== which
+  }
+}
+$('t-android').onclick = () => pick('android')
+$('t-ios').onclick = () => pick('ios')
+if (isIOS) {
+  pick('ios')
+  $('heroSub').textContent = 'En iPhone se abre desde Safari y se agrega a tu inicio.'
+}
+
+// Botón fijo en celular, una vez pasada la primera pantalla
+const sticky = $('sticky')
+addEventListener('scroll', () => {
+  const dl = $('descargar').getBoundingClientRect()
+  sticky.classList.toggle('show', scrollY > 500 && !(dl.top < innerHeight && dl.bottom > 0))
+}, { passive: true })
+
+// Reseñas reales: la sección solo aparece si hay al menos una aprobada. Todo se escribe como texto (nada de HTML ajeno).
+getReviews().then((list) => {
+  if (!list.length) return
+  const stars = (n) => '★'.repeat(n) + '☆'.repeat(5 - n)
+  const mk = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls ?? '', textContent: text ?? '' })
+  const box = $('rvList')
+  for (const r of list) {
+    const card = mk('div', 'card rv-card')
+    const st = mk('span', 'rv-stars', stars(r.stars))
+    st.setAttribute('aria-label', `${r.stars} de 5 estrellas`)
+    card.append(st)
+    if (r.text) card.append(mk('p', '', `“${r.text}”`))
+    card.append(mk('small', '', `— ${r.name}`))
+    box.append(card)
+  }
+  const head = $('rvHead')
+  // El promedio solo se muestra con 3 reseñas o más, para no inflar con una sola
+  if (list.length >= 3) {
+    const avg = list.reduce((s, r) => s + r.stars, 0) / list.length
+    head.append(mk('b', '', avg.toFixed(1).replace('.', ',')), mk('span', 'rv-stars', stars(Math.round(avg))), mk('small', 'sub', `${list.length} reseñas`))
+  }
+  $('resenas').hidden = false
+})
+
+$('webBtn').addEventListener('click', () => bump('web'))
+trackVisit()
+
+// APK: lo sube el administrador desde /admin
+const btn = $('apk')
+const state = $('apkState')
+const meta = await getApkMeta()
+if (!meta) {
+  btn.textContent = 'APK próximamente'
+  state.textContent = 'Todavía no está listo. Mientras tanto puedes usar la app web desde tu celular.'
+} else {
+  btn.removeAttribute('aria-disabled')
+  state.textContent = `Versión ${meta.version} · ${(meta.size / 1048576).toFixed(1)} MB`
+  let busy = false
+  btn.onclick = async () => {
+    if (busy) return
+    busy = true
+    btn.setAttribute('aria-disabled', 'true')
+    $('apkProg').hidden = false
+    state.className = ''
+    state.textContent = 'Preparando tu descarga…'
+    try {
+      const blob = await fetchApk(meta, (p) => ($('apkProg').value = p))
+      const url = URL.createObjectURL(blob)
+      const a = Object.assign(document.createElement('a'), { href: url, download: `myfinance-${meta.version}.apk` })
+      document.body.append(a)
+      a.click()
+      a.remove()
+      setTimeout(() => URL.revokeObjectURL(url), 60000)
+      bump('apk')
+      state.className = 'ok'
+      state.textContent = 'Listo. Ábrelo desde tus descargas para instalarlo.'
+    } catch {
+      state.className = 'err'
+      state.textContent = 'No se pudo descargar. Revisa tu conexión e intenta de nuevo.'
+    }
+    $('apkProg').hidden = true
+    btn.removeAttribute('aria-disabled')
+    busy = false
+  }
+}
+</script>
+</body>
+</html>

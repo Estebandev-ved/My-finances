@@ -1,0 +1,20 @@
+{
+  "name": "Myfinance · Ahorrador",
+  "description": "Cerró un mes ahorrando 10% o más de sus ingresos. Insignia no transferible del piloto de Myfinance. No es dinero ni se vende.",
+  "image": "https://myfinance-gr23.web.app/badges/ahorrador.png",
+  "external_url": "https://myfinance-gr23.web.app",
+  "attributes": [
+    {
+      "trait_type": "Insignia",
+      "value": "Ahorrador"
+    },
+    {
+      "trait_type": "Programa",
+      "value": "Piloto Myfinance"
+    },
+    {
+      "trait_type": "Transferible",
+      "value": "No"
+    }
+  ]
+}

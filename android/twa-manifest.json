@@ -1,0 +1,77 @@
+{
+  "packageId": "app.myfinance.twa",
+  "host": "myfinance-gr23.web.app",
+  "name": "Myfinance",
+  "launcherName": "Myfinance",
+  "display": "standalone",
+  "orientation": "portrait",
+  "themeColor": "#0B0B0D",
+  "themeColorDark": "#0B0B0D",
+  "navigationColor": "#0B0B0D",
+  "navigationColorDark": "#0B0B0D",
+  "navigationDividerColor": "#0B0B0D",
+  "navigationDividerColorDark": "#0B0B0D",
+  "backgroundColor": "#0B0B0D",
+  "startUrl": "/?apk=1.5.0",
+  "iconUrl": "https://myfinance-gr23.web.app/pwa-512.png",
+  "maskableIconUrl": "https://myfinance-gr23.web.app/pwa-maskable-512.png",
+  "webManifestUrl": "https://myfinance-gr23.web.app/manifest.webmanifest",
+  "appVersion": "1.5.0",
+  "appVersionCode": 10,
+  "enableNotifications": true,
+  "enableSiteSettingsShortcut": true,
+  "fallbackType": "customtabs",
+  "features": {},
+  "signingKey": {
+    "path": "C:/Users/Lenovo/myfinance-android.keystore",
+    "alias": "myfinance"
+  },
+  "minSdkVersion": 24,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "splashScreenFadeOutDuration": 300,
+  "generatorApp": "bubblewrap-cli",
+  "shortcuts": [
+    {
+      "name": "Anotar un ingreso",
+      "shortName": "Ingreso",
+      "url": "/nuevo?tipo=income",
+      "chosenIconUrl": "https://myfinance-gr23.web.app/pwa-192.png"
+    },
+    {
+      "name": "Anotar un gasto",
+      "shortName": "Gasto",
+      "url": "/nuevo?tipo=expense",
+      "chosenIconUrl": "https://myfinance-gr23.web.app/pwa-192.png"
+    },
+    {
+      "name": "Mi racha y logros",
+      "shortName": "Mi racha",
+      "url": "/mas/logros",
+      "chosenIconUrl": "https://myfinance-gr23.web.app/pwa-192.png"
+    },
+    {
+      "name": "Mi semana",
+      "shortName": "Mi semana",
+      "url": "/resumen",
+      "chosenIconUrl": "https://myfinance-gr23.web.app/pwa-192.png"
+    }
+  ],
+  "shareTarget": {
+    "action": "/compartir",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "files": [
+        {
+          "name": "recibo",
+          "accept": [
+            "image/*"
+          ]
+        }
+      ]
+    }
+  }
+}

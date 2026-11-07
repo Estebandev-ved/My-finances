@@ -1,0 +1,20 @@
+{
+  "name": "Myfinance · Hábito de hierro",
+  "description": "30 días seguidos anotando sus movimientos. Insignia no transferible del piloto de Myfinance. No es dinero ni se vende.",
+  "image": "https://myfinance-gr23.web.app/badges/habito-de-hierro.png",
+  "external_url": "https://myfinance-gr23.web.app",
+  "attributes": [
+    {
+      "trait_type": "Insignia",
+      "value": "Hábito de hierro"
+    },
+    {
+      "trait_type": "Programa",
+      "value": "Piloto Myfinance"
+    },
+    {
+      "trait_type": "Transferible",
+      "value": "No"
+    }
+  ]
+}

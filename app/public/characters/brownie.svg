@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 420" width="300" height="420">
+  <defs>
+    <radialGradient id="bg" cx=".5" cy=".42" r=".75"><stop offset="0" stop-color="#F7EEDA"/><stop offset="1" stop-color="#CDB98E"/></radialGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="8"/><feColorMatrix values="0 0 0 0 0.2  0 0 0 0 0.12  0 0 0 0 0.05  0.9 0 0 0 -0.3"/></filter>
+  </defs>
+  <style>
+    .ink { stroke: #0B0B0D; stroke-width: 8; stroke-linejoin: round; stroke-linecap: round; }
+    .hose { fill: none; stroke: #0B0B0D; stroke-width: 14; stroke-linecap: round; }
+    .fine { fill: none; stroke: #0B0B0D; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+    #root { transform-origin: 150px 395px; animation: bounce 1.3s ease-in-out infinite; }
+    #arm-l { transform-origin: 76px 225px; animation: wave 0.9s ease-in-out infinite alternate; }
+    #eyes { transform-origin: 150px 222px; animation: blink 4s infinite; }
+    @keyframes bounce { 0%,100% { transform: scale(1,1); } 50% { transform: scale(1.05,0.94); } }
+    @keyframes wave { from { transform: rotate(-12deg); } to { transform: rotate(10deg); } }
+    @keyframes blink { 0%,92%,100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+  </style>
+  <rect width="300" height="420" rx="36" fill="url(#bg)"/>
+  <rect width="300" height="420" rx="36" filter="url(#grain)" opacity=".35"/>
+  <ellipse cx="150" cy="397" rx="82" ry="8" fill="#0B0B0D" opacity=".18"/>
+  <g id="root">
+    <!-- piernas -->
+    <path class="hose" d="M126 288 C118 316 140 340 122 368"/>
+    <path class="hose" d="M174 288 C182 316 160 340 178 368"/>
+    <ellipse class="ink" cx="108" cy="381" rx="30" ry="15" fill="#0B0B0D"/>
+    <ellipse cx="100" cy="376" rx="12" ry="4" fill="#F4E9D1" opacity=".55"/>
+    <ellipse class="ink" cx="192" cy="381" rx="30" ry="15" fill="#0B0B0D"/>
+    <ellipse cx="184" cy="376" rx="12" ry="4" fill="#F4E9D1" opacity=".55"/>
+    <!-- brazo derecho -->
+    <path class="hose" d="M224 226 C252 232 264 252 260 276"/>
+    <circle class="ink" cx="259" cy="285" r="16" fill="#FFFFFF" stroke-width="6"/>
+    <path class="fine" d="M248 295 q-5 8 1 12 M259 298 q0 9 7 10 M269 289 q8 2 8 9"/>
+    <!-- pastel -->
+    <rect class="ink" x="70" y="130" width="160" height="160" rx="28" fill="#5A3220"/>
+    <ellipse cx="92" cy="272" rx="10" ry="6" fill="#3E2216"/>
+    <ellipse cx="212" cy="266" rx="9" ry="5" fill="#3E2216"/>
+    <ellipse cx="200" cy="282" rx="6" ry="4" fill="#3E2216"/>
+    <ellipse cx="108" cy="284" rx="6" ry="4" fill="#3E2216"/>
+    <!-- glaseado crema -->
+    <path class="ink" d="M70 158 Q70 130 98 130 L202 130 Q230 130 230 158 L230 168 Q226 186 218 170 Q212 160 204 174 Q198 192 190 172 Q182 160 174 176 Q166 196 158 174 Q150 162 142 176 Q134 194 126 172 Q118 160 110 174 Q102 190 94 170 Q86 160 80 172 Q70 182 70 168 Z" fill="#F4E9D1" stroke-width="6"/>
+    <!-- nueces -->
+    <path class="ink" d="M104 128 L112 106 L130 112 L126 130 Z" fill="#B98A5A" stroke-width="5"/>
+    <path class="ink" d="M170 128 L180 106 L198 114 L192 130 Z" fill="#B98A5A" stroke-width="5"/>
+    <!-- cara -->
+    <g id="eyes">
+      <ellipse class="ink" cx="118" cy="224" rx="21" ry="26" fill="#FFFFFF" stroke-width="6"/>
+      <ellipse class="ink" cx="182" cy="224" rx="21" ry="26" fill="#FFFFFF" stroke-width="6"/>
+      <ellipse cx="122" cy="230" rx="12" ry="16" fill="#0B0B0D"/>
+      <ellipse cx="178" cy="230" rx="12" ry="16" fill="#0B0B0D"/>
+      <path d="M122 230 L135 216 L135 230 Z" fill="#FFFFFF"/>
+      <path d="M178 230 L191 216 L191 230 Z" fill="#FFFFFF"/>
+    </g>
+    <path class="fine" d="M96 198 Q116 188 136 198" stroke="#F4E9D1"/>
+    <path class="fine" d="M164 198 Q184 188 204 198" stroke="#F4E9D1"/>
+    <circle cx="90" cy="256" r="9" fill="#E5253B" opacity=".55"/>
+    <circle cx="210" cy="256" r="9" fill="#E5253B" opacity=".55"/>
+    <path class="ink" d="M120 254 Q150 294 180 254 Z" fill="#1A0A0A" stroke-width="6"/>
+    <rect x="133" y="256" width="34" height="9" rx="2" fill="#F4E9D1"/>
+    <path d="M137 280 Q150 270 163 280 Q150 291 137 280 Z" fill="#FF5468"/>
+    <!-- brazo izquierdo -->
+    <g id="arm-l">
+      <path class="hose" d="M76 226 C48 220 36 196 42 170"/>
+      <circle class="ink" cx="43" cy="160" r="16" fill="#FFFFFF" stroke-width="6"/>
+      <path class="fine" d="M30 150 q-7 -8 -1 -14 M41 145 q-2 -11 4 -14 M52 148 q4 -10 11 -9"/>
+    </g>
+  </g>
+</svg>

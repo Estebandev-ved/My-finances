@@ -1,0 +1,34 @@
+node_modules/
+dist/
+dist-ssr/
+build/
+.gradle/
+*.log
+*.local
+.env
+.env.*
+!.env.example
+web/firebase-config.js
+# Llaves y secretos: NUNCA al repo
+*.keystore
+*.jks
+*.pem
+*.key
+vapid-private.txt
+serviceAccount*.json
+# Binarios pesados (se publican desde el panel, no desde git)
+*.apk
+*.aab
+*.idsig
+# Archivos de herramientas locales
+.claude/settings.local.json
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+# Artefactos de contratos
+contracts/artifacts/
+contracts/cache/
+contracts/typechain-types/
+# Pruebas de anclaje con datos locales
+correos/ots-anchors.js

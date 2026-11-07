@@ -1,0 +1,1 @@
+globalThis.MYFINANCE_FIREBASE_API_KEY = 'replace-with-your-firebase-web-api-key'

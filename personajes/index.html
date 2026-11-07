@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personajes Myfinance</title>
+<style>
+  :root { --bg:#0B0B0D; --card:#16161A; --line:#2A2A32; --text:#F5F5F7; --muted:#9A9AA5; --red:#E5253B; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family: Inter, system-ui, sans-serif; padding:24px 16px 48px; }
+  h1 { font-size:24px; margin:0 0 4px; }
+  p.sub { color:var(--muted); margin:0 0 24px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; max-width:1200px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:12px; }
+  .card img { width:100%; height:auto; display:block; border-radius:16px; }
+  .card h2 { margin:12px 4px 2px; font-size:17px; }
+  .card h2 span { color:var(--red); }
+  .card p { margin:0 4px 6px; color:var(--muted); font-size:13px; }
+</style>
+</head>
+<body>
+  <h1>Elenco Rubber Hose</h1>
+  <p class="sub">Los 5 personajes de Myfinance, animados en SVG.</p>
+  <div class="grid">
+    <div class="card"><img src="rufo.svg" alt="Rufo"><h2>Rufo <span>·</span> zorro</h2><p>Guía principal: splash, inicio y avisos.</p></div>
+    <div class="card"><img src="granizo.svg" alt="Granizo"><h2>Granizo <span>·</span> vaso</h2><p>Negocio de granizados.</p></div>
+    <div class="card"><img src="brownie.svg" alt="Brownie"><h2>Brownie <span>·</span> chocolate</h2><p>Negocio de brownies.</p></div>
+    <div class="card"><img src="don-preston.svg" alt="Don Prestón"><h2>Don Prestón <span>·</span> moneda</h2><p>Préstamos y cobros.</p></div>
+    <div class="card"><img src="cerdito-meta.svg" alt="Cerdito Meta"><h2>Cerdito Meta <span>·</span> alcancía</h2><p>Metas de ahorro.</p></div>
+  </div>
+</body>
+</html>

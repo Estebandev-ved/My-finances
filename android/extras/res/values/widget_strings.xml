@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Rufo y tu racha: anota un ingreso o un gasto con un toque.</string>
+    <string name="widget_small_description">Solo Rufo y la llama de tu racha, en un cuadrito.</string>
+</resources>

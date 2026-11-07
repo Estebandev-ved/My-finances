@@ -1,0 +1,20 @@
+{
+  "name": "myfinance-contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Insignias on-chain no transferibles (soulbound) de Myfinance",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "mint:dry": "hardhat run scripts/mint-batch.ts",
+    "deploy:dry": "hardhat run scripts/deploy.ts"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "5.0.0",
+    "@openzeppelin/contracts": "5.0.2",
+    "dotenv": "16.4.5",
+    "hardhat": "2.28.6",
+    "ts-node": "10.9.2",
+    "typescript": "5.5.4"
+  }
+}

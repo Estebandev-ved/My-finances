@@ -1,0 +1,20 @@
+{
+  "name": "Myfinance · Primer paso",
+  "description": "Anotó su primer movimiento en Myfinance. Insignia no transferible del piloto de Myfinance. No es dinero ni se vende.",
+  "image": "https://myfinance-gr23.web.app/badges/primer-paso.png",
+  "external_url": "https://myfinance-gr23.web.app",
+  "attributes": [
+    {
+      "trait_type": "Insignia",
+      "value": "Primer paso"
+    },
+    {
+      "trait_type": "Programa",
+      "value": "Piloto Myfinance"
+    },
+    {
+      "trait_type": "Transferible",
+      "value": "No"
+    }
+  ]
+}

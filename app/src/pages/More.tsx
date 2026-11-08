@@ -1,4 +1,4 @@
-import { BarChart3, Bitcoin, Boxes, Castle, LifeBuoy, Lightbulb, Wallet, Calculator, Dices, Film, Gift, Gem, Tags, ChevronRight, Link2, LogOut, PieChart, Repeat, Settings as SettingsIcon, ShieldCheck, Sparkles, Star, Swords, Target, TrendingUp, Trophy, UserRound, type LucideIcon } from 'lucide-react'
+import { BarChart3, Bitcoin, Boxes, Castle, LifeBuoy, Lightbulb, Wallet, Calculator, Dices, Film, Gift, Gem, Tags, ChevronRight, Link2, LogOut, PieChart, Repeat, Settings as SettingsIcon, ShieldCheck, Snowflake, Sparkles, Star, Swords, Target, TrendingUp, Trophy, UserRound, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Avatar } from '../components/Character'
@@ -36,6 +36,7 @@ interface Item {
 const MONEY: Item[] = [
   { to: '/mas/presupuesto', label: 'Presupuesto', hint: 'Bolsillos y topes', icon: PieChart, kind: 'budget' },
   { to: '/mas/metas', label: 'Metas', hint: 'Tuyas y en grupo', icon: Target },
+  { to: '/mas/enfriador', label: 'Enfriador', hint: 'Piénsalo antes de comprar', icon: Snowflake },
   { to: '/mas/ingresos', label: 'Mi ingreso', hint: 'Cómo te entra la plata', icon: Wallet },
   { to: '/mas/recurrentes', label: 'Recurrentes', hint: 'Tu mesada y pagos fijos, solos', icon: Repeat, kind: 'recurring' },
   { to: '/mas/patrimonio', label: 'Patrimonio', hint: 'Cosas, deudas y cuotas', icon: Gem, kind: 'debt' },

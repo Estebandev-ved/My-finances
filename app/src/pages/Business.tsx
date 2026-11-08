@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { HandCoins, Pencil, Plus, ShoppingBasket, Trash2 } from 'lucide-react'
+import { CalendarCheck, HandCoins, Pencil, Plus, ShoppingBasket, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Bar, BarChart, ResponsiveContainer, XAxis } from 'recharts'
@@ -7,6 +7,7 @@ import { BusinessBadge } from '../components/BusinessBadge'
 import { Character, SpeechBubble } from '../components/Character'
 import { Sheet } from '../components/Sheet'
 import { BUSINESS_ICONS, addCredit, collectCredit, creditLeft, createBusiness, deleteBusiness, removeCredit, restoreCredit, updateBusiness, useBusinesses, type BusinessView } from '../lib/business'
+import { addDaySale, defaultSaleAccount, profitNote, saleDate, SALE_DAYS, type SaleDay } from '../lib/businessDay'
 import { db, type BusinessId, type Credit, type Tx } from '../lib/db'
 import { formatCop, relativeDay, startOfDay } from '../lib/format'
 import { useNow } from '../lib/clock'
@@ -42,6 +43,7 @@ export function BusinessPage() {
   const [collecting, setCollecting] = useState<Credit | null>(null)
   const businesses = useBusinesses()
   const [editing, setEditing] = useState<BusinessView | 'new' | null>(null)
+  const [daySale, setDaySale] = useState<BusinessView | null>(null)
 
   const clock = useNow()
   const data = useMemo(() => {
@@ -122,7 +124,7 @@ export function BusinessPage() {
           )}
 
           {data.stats.map((s, i) => (
-            <BusinessCard key={s.b.id} stat={s} delay={i * 60} onEdit={() => setEditing(s.b)} />
+            <BusinessCard key={s.b.id} stat={s} delay={i * 60} onEdit={() => setEditing(s.b)} onDaySale={() => setDaySale(s.b)} />
           ))}
 
           {data.stats.length > 0 && (
@@ -172,6 +174,7 @@ export function BusinessPage() {
 
       {creditSheet && businesses && <NewCreditSheet businesses={businesses} onClose={() => setCreditSheet(false)} />}
       {collecting && <CollectSheet credit={collecting} business={businesses?.find((x) => x.id === collecting.business)} onClose={() => setCollecting(null)} />}
+      {daySale && <DaySaleSheet business={daySale} onClose={() => setDaySale(null)} />}
       {editing && <BusinessSheet business={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}
     </div>
   )
@@ -187,8 +190,9 @@ interface Stat {
   owed: number
 }
 
-function BusinessCard({ stat, delay, onEdit }: { stat: Stat; delay: number; onEdit: () => void }) {
+function BusinessCard({ stat, delay, onEdit, onDaySale }: { stat: Stat; delay: number; onEdit: () => void; onDaySale: () => void }) {
   const { b, sales, costs, profit, margin, week, owed } = stat
+  const note = profitNote(sales, costs)
   return (
     <section className="rise rounded-3xl border border-line bg-surface p-4" style={{ animationDelay: `${delay}ms` }}>
       <div className="flex items-center gap-3">
@@ -219,9 +223,21 @@ function BusinessCard({ stat, delay, onEdit }: { stat: Stat; delay: number; onEd
         </div>
         <div className="rounded-xl bg-elevated py-2.5">
           <dt className="text-[11px] text-muted">Ganancia</dt>
-          <dd className={`tabular text-sm font-semibold ${profit < 0 ? 'text-expense' : 'text-income'}`}>{formatCop(profit)}</dd>
+          <dd className={`tabular text-sm font-semibold ${note?.kind === 'no-sales' ? 'text-muted' : profit < 0 ? 'text-warn' : 'text-income'}`}>{note?.kind === 'no-sales' ? '—' : formatCop(profit)}</dd>
         </div>
       </dl>
+
+      {note && (
+        <p className="mt-2 rounded-xl bg-warn/10 p-2.5 text-xs">
+          {note.kind === 'no-sales' ? (
+            <>
+              Aún no anotas ventas en este periodo, por eso no calculo la ganancia. Lo que compraste ({formatCop(note.costs)}) se recupera cuando vendas. <b>Anota lo que vendiste.</b>
+            </>
+          ) : (
+            <>Todavía te faltan {formatCop(note.missing)} de ventas para recuperar lo que invertiste en insumos. Es normal al empezar.</>
+          )}
+        </p>
+      )}
 
       <div className="mt-3 h-20" role="img" aria-label={`Ventas de ${b.label.toLowerCase()} en los últimos 7 días`}>
         <ResponsiveContainer width="100%" height="100%">
@@ -232,15 +248,77 @@ function BusinessCard({ stat, delay, onEdit }: { stat: Stat; delay: number; onEd
         </ResponsiveContainer>
       </div>
 
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        <Link to={`/nuevo?tipo=sale&cat=${encodeURIComponent(b.saleCat)}`} className="flex items-center justify-center gap-1.5 rounded-2xl bg-brand py-2.5 text-sm font-bold text-white active:scale-95">
-          <Plus size={16} /> Nueva venta
+      <button onClick={onDaySale} className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-2xl bg-brand py-3 text-sm font-bold text-white active:scale-95">
+        <CalendarCheck size={16} /> Anotar ventas del día
+      </button>
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        <Link to={`/nuevo?tipo=sale&cat=${encodeURIComponent(b.saleCat)}`} className="flex items-center justify-center gap-1.5 rounded-2xl bg-elevated py-2.5 text-sm font-semibold active:scale-95">
+          <Plus size={16} /> Una venta
         </Link>
         <Link to={`/nuevo?tipo=expense&cat=${encodeURIComponent(b.costCat)}`} className="flex items-center justify-center gap-1.5 rounded-2xl bg-elevated py-2.5 text-sm font-semibold active:scale-95">
           <ShoppingBasket size={16} /> Registrar costo
         </Link>
       </div>
     </section>
+  )
+}
+
+/** Ventas del día: un solo total en vez de anotar producto por producto. */
+function DaySaleSheet({ business, onClose }: { business: BusinessView; onClose: () => void }) {
+  const accounts = useLiveQuery(() => db.accounts.toArray())
+  const txs = useLiveQuery(() => db.transactions.where('type').equals('sale').toArray())
+  const [day, setDay] = useState<SaleDay>('today')
+  const [digits, setDigits] = useState('')
+  const [accountId, setAccountId] = useState<number | null>(null)
+  const [busy, setBusy] = useState(false)
+  const clock = useNow()
+  const amount = Number(digits || 0)
+  const account = accounts?.find((a) => a.id === accountId) ?? (accounts ? defaultSaleAccount(accounts) : undefined)
+  const target = startOfDay(saleDate(day, clock))
+  const already = sum((txs ?? []).filter((t) => t.category === business.saleCat && startOfDay(t.date) === target))
+
+  const save = async () => {
+    if (!account || amount <= 0 || busy) return
+    setBusy(true)
+    try {
+      await addDaySale(business.saleCat, amount, account.id, day)
+      onClose()
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Sheet title={`Ventas del día · ${business.label}`} onClose={onClose}>
+      <p className="text-sm text-muted">Anota el total de lo que vendiste, sin contar producto por producto.</p>
+
+      <div className="mt-3 flex gap-2" role="group" aria-label="¿Qué día?">
+        {SALE_DAYS.map((d) => (
+          <button key={d.id} aria-pressed={day === d.id} onClick={() => setDay(d.id)} className={`min-h-11 rounded-full border px-4 text-sm ${day === d.id ? 'border-brand bg-brand/15 font-semibold text-brand-soft' : 'border-line bg-surface text-muted'}`}>
+            {d.label}
+          </button>
+        ))}
+      </div>
+
+      <label className="mt-4 block text-xs text-muted" htmlFor="dsale">
+        ¿Cuánto vendiste en total? (COP)
+      </label>
+      <input id="dsale" value={amount ? formatCop(amount) : ''} onChange={(e) => setDigits(e.target.value.replace(/\D/g, '').slice(0, 9))} inputMode="numeric" placeholder="$ 0" className="tabular mt-1 w-full rounded-xl border border-line bg-elevated px-4 py-3 text-lg outline-none placeholder:text-muted focus:border-brand" />
+      {already > 0 && <p className="mt-1.5 text-xs text-warn">Ese día ya tienes {formatCop(already)} anotados en {business.label.toLowerCase()}. Lo nuevo se suma a eso.</p>}
+
+      <p className="mt-4 text-xs text-muted">¿A qué cuenta entró la plata?</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {accounts?.map((a) => (
+          <button key={a.id} onClick={() => setAccountId(a.id)} aria-pressed={a.id === account?.id} className={`min-h-11 rounded-full border px-3.5 text-xs font-medium ${a.id === account?.id ? 'border-ink/60 bg-elevated text-ink' : 'border-line bg-surface text-muted'}`}>
+            {a.name}
+          </button>
+        ))}
+      </div>
+
+      <button onClick={() => void save()} disabled={busy || !account || amount <= 0} className="mt-5 w-full rounded-2xl bg-brand py-3 font-display font-bold text-white disabled:bg-elevated disabled:text-muted">
+        Anotar {amount ? formatCop(amount) : 'ventas'}
+      </button>
+    </Sheet>
   )
 }
 

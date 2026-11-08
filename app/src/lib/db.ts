@@ -35,6 +35,25 @@ export interface Trail {
   note?: string
 }
 
+/** Antojo en el Enfriador: se congela unas horas antes de decidir. No es gasto ni ingreso. */
+export interface Wish {
+  id: number
+  name: string
+  /** Precio en COP */
+  price: number
+  createdAt: number
+  /** Cuándo se puede decidir (createdAt + 48 o 72 h) */
+  due: number
+  hours: 48 | 72
+  /** Cómo se sentía al anotarlo (clave de FEELINGS en cooler.ts) */
+  feeling?: string
+  /** waiting = esperando o por decidir; dropped = lo dejó pasar; kept = lo sigue queriendo */
+  status: 'waiting' | 'dropped' | 'kept'
+  resolvedAt?: number
+  /** Meta a la que se apartó el valor al dejarlo pasar */
+  movedToGoal?: number
+}
+
 /** Plata movida de una cuenta a otra. No es ingreso ni gasto: solo cambia dónde está. */
 export interface Transfer {
   id: number
@@ -65,6 +84,8 @@ export interface Tx {
   hasPhoto?: boolean
   /** La persona dijo que fue un gasto de una sola vez: no entra en la proyección ni en los avisos de "te pasaste" */
   oneOff?: boolean
+  /** Cómo se sentía la persona al gastar (clave de FEELINGS en cooler.ts). Opcional y solo en gastos. */
+  mood?: string
   /** Productos vendidos (para descontar inventario) */
   items?: { productId: number; qty: number }[]
 }
@@ -298,6 +319,7 @@ class FinanceDB extends Dexie {
   receipts!: EntityTable<Receipt, 'txId'>
   transfers!: EntityTable<Transfer, 'id'>
   trail!: EntityTable<Trail, 'id'>
+  wishes!: EntityTable<Wish, 'id'>
   assets!: EntityTable<Asset, 'id'>
   debts!: EntityTable<Debt, 'id'>
   snapshots!: EntityTable<Snapshot, 'day'>
@@ -391,6 +413,9 @@ class FinanceDB extends Dexie {
 
     // v12: rastro de préstamos y fiados (tabla nueva, no cambia nada de lo existente)
     this.version(12).stores({ trail: '++id, date' })
+
+    // v13: Enfriador de compras (tabla nueva, no cambia nada de lo existente)
+    this.version(13).stores({ wishes: '++id, due, status' })
 
     // Base nueva: solo Efectivo. La bienvenida arma el resto según los bancos y billeteras de cada persona.
     this.on('populate', (tx) => {

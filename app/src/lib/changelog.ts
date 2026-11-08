@@ -26,6 +26,69 @@ export interface Release {
  */
 export const RELEASES: Release[] = [
   {
+    id: '2026-11-14-ventas-del-dia',
+    date: '2026-11-14',
+    title: 'Ventas del día, sin anotar una por una',
+    intro: 'En Negocios ya no tienes que anotar cada granizado: pones el total del día y listo.',
+    items: [
+      { icon: 'target', title: 'Anotar ventas del día', body: 'Un botón en cada negocio: eliges hoy, ayer o antier, escribes cuánto vendiste en total y a qué cuenta entró. Es una sola venta.', to: '/negocios' },
+      { icon: 'target', title: 'Aviso en la tarde', body: 'Desde las 6 p. m., si tu negocio está en marcha y hoy no has anotado ventas, el Inicio te pregunta "¿cuánto vendiste hoy?" y te lleva a anotarlo en un toque.', to: '/negocios' },
+      { icon: 'target', title: 'Sin números rojos que asustan', body: 'Si compraste insumos pero aún no anotas ventas, ya no sale una ganancia negativa: te avisamos que faltan las ventas. Y si todavía no recuperas lo invertido, te dice cuánto falta.', to: '/negocios' },
+    ],
+  },
+  {
+    id: '2026-11-13-resistencia',
+    date: '2026-11-13',
+    title: 'Premios por tu cabeza fría',
+    intro: 'Dejar pasar un antojo ahora también cuenta: Tití lo celebra contigo.',
+    items: [
+      { icon: 'target', title: 'XP y monedas por resistir', body: 'Cada antojo que dejas pasar en el Enfriador te da 25 XP y 3 monedas de Tití (sin valor real). Tití se pone contento y celebra cuando llevas días seguidos.', to: '/mas/enfriador' },
+      { icon: 'target', title: '¿Fue un antojo?', body: 'Al anotar un gasto desde $50.000, te ofrecemos pensarlo en el Enfriador antes de gastar. Ya llevamos el precio y la nota.', to: '/nuevo' },
+      { icon: 'target', title: 'Tres lecciones nuevas', body: 'El efecto anclaje, el FOMO y el sesgo del presente: por qué compramos de más y cómo frenarlo.', to: '/mas/logros' },
+      { icon: 'target', title: 'Emoción en tus movimientos', body: 'Si anotaste cómo te sentías, ves el emoji junto al gasto en Movimientos.', to: '/movimientos' },
+    ],
+  },
+  {
+    id: '2026-11-12-radar',
+    date: '2026-11-12',
+    title: 'Radar de gastos emocionales',
+    intro: 'Descubre en qué momentos gastas más: cuando estás estresado, aburrido, celebrando…',
+    items: [
+      { icon: 'target', title: '¿Cómo te sentías?', body: 'Al anotar un gasto puedes tocar cómo te sentías. Es opcional y solo lo ves tú.', to: '/nuevo' },
+      { icon: 'target', title: 'Tu radar', body: 'Con 5 gastos así, el Coach te muestra qué emoción pesa más, si se repite un día de la semana y cuándo cada gasto te sale más caro. Sin regaños: solo para conocerte.', to: '/mas/coach' },
+    ],
+  },
+  {
+    id: '2026-11-11-enfriador',
+    date: '2026-11-11',
+    title: 'Enfriador de compras',
+    intro: 'Antes de comprar algo por impulso, anótalo y piénsalo con calma unos días.',
+    items: [
+      { icon: 'target', title: 'Congela el antojo', body: 'Anota qué quieres, cuánto cuesta y cómo te sientes. Se congela 48 o 72 horas y, cuando pasa el tiempo, Tití te pregunta si todavía lo quieres. No es un gasto y no mueve tu plata.', to: '/mas/enfriador' },
+      { icon: 'target', title: 'Cuántas horas de tu tiempo cuesta', body: 'Si cuentas cuánto te entra en "Mi ingreso", la app te dice a cuántas horas de trabajo o estudio equivale lo que quieres comprar.', to: '/mas/ingresos' },
+      { icon: 'target', title: 'Si lo dejas pasar', body: 'Puedes apartar ese valor en una de tus metas (una reserva en la app: tu plata sigue en tu cuenta) y ver cuánto no salió y tu racha de resistencia.', to: '/mas/enfriador' },
+    ],
+  },
+  {
+    id: '2026-11-10-preguntas',
+    date: '2026-11-10',
+    title: 'Preguntas rápidas de un toque',
+    intro: 'De vez en cuando Tití te hará una pregunta corta para saber cómo te va con la app.',
+    items: [
+      { icon: 'target', title: 'Contesta con un toque', body: 'Sí, más o menos o no. Sin escribir y sin obligación: si no quieres, tocas "Ahora no". Tus respuestas nos ayudan a mejorar Myfinance.', to: '/' },
+    ],
+  },
+  {
+    id: '2026-11-09-deudas',
+    date: '2026-11-09',
+    title: 'Cuánto apartar para tus deudas',
+    intro: 'La app ahora te dice cuánto sacar para pagar tus cuotas, y lo que te queda libre después.',
+    items: [
+      { icon: 'target', title: 'Para tus deudas', body: 'En "Mi mes" ves cuánto toca pagar de deudas en tu periodo (mes, quincena o semana), cuánto llevas y cuánto falta. Debajo, lo que te queda libre después de pagarlas.', to: '/' },
+      { icon: 'target', title: 'Un "por día" más real', body: 'El "puedes gastar por día" del próximo pago ya descuenta lo que falta por pagar de deudas. Para que funcione, pon la cuota y el día de pago de cada deuda en Patrimonio.', to: '/mas/patrimonio' },
+    ],
+  },
+  {
     id: '2026-11-08-cupos',
     date: '2026-11-08',
     title: 'Cupos que se cuidan',

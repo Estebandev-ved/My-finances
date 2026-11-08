@@ -23,6 +23,7 @@ const PRIVACY: { h: string; p: string[] }[] = [
       'Para saber, con cifras del grupo, si la app ayuda a ahorrar y a mejorar los hábitos.',
       'Hacia afuera (por ejemplo, con aliados que apoyen la educación financiera) solo salen estadísticas anónimas y juntas de al menos 5 personas. Nunca tu nombre, tu correo ni tus movimientos. No vendemos tus datos.',
       'Si dejas una reseña, solo la leemos nosotros. Aparece en la web pública únicamente si tú marcas la casilla de permiso, con el nombre que escribas; la revisamos y la podemos quitar si hace falta. La puedes borrar cuando quieras en Más → Mi reseña.',
+      'Las preguntas rápidas de un toque que contestas dentro de la app se guardan con tu cuenta, solo las ve el administrador y contestarlas es opcional. En la web solo mostramos resultados sumados de al menos 5 personas, nunca tus respuestas.',
     ],
   },
   {

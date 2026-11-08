@@ -51,6 +51,7 @@ onAuthStateChanged(auth, (u) => {
     void loadReviews()
     void loadHealth()
     void loadReleased()
+    void loadPolls()
   }
 })
 
@@ -412,6 +413,49 @@ $('clearErrors').onclick = async () => {
     await loadHealth()
   } catch {
     alert('No se pudo borrar.')
+  }
+}
+
+/* ───────── Encuestas de un toque ───────── */
+const POLL_Q = {
+  helps: '¿Te ha ayudado a entender mejor tu plata?',
+  easy: '¿Te resulta fácil anotar tus gastos?',
+  recommend: '¿Se la recomendarías a un amigo?',
+  titi: '¿Te gusta Tití, la mascota?',
+  path: '¿Te sirve la ruta de cada día?',
+  debts: '¿Te sirve saber cuánto apartar para deudas?',
+  emails: '¿Te gustan los correos con gráficos?',
+}
+
+async function loadPolls() {
+  const box = $('polls')
+  try {
+    const by = new Map()
+    for (const d of (await getDocs(collection(db, 'polls'))).docs) {
+      const { poll, value } = d.data()
+      const g = by.get(poll) ?? { yes: 0, mid: 0, no: 0, n: 0 }
+      if (value in g) g[value]++
+      g.n++
+      by.set(poll, g)
+    }
+    const order = Object.keys(POLL_Q)
+    const rows = [...by.entries()].sort((a, z) => (order.indexOf(a[0]) + 99) % 99 - (order.indexOf(z[0]) + 99) % 99)
+    if (!rows.length) {
+      box.innerHTML = '<p class="sub">Todavía nadie ha contestado. La primera pregunta le sale a quien ya lleva 3 días de uso.</p>'
+      return
+    }
+    const seg = (n, total, color) => (n ? `<div style="width:${(n / total) * 100}%;background:${color}" title="${n}"></div>` : '')
+    box.innerHTML = rows
+      .map(([id, g]) => {
+        const pct = Math.round((g.yes / g.n) * 100)
+        return `<div class="card"><b>${esc(POLL_Q[id] ?? id)}</b>
+          <p class="sub" style="margin:2px 0 8px">${g.n} respuesta(s) · ${pct}% dijo que sí${g.n < 5 ? ' · aún no se publica en la web (faltan ' + (5 - g.n) + ')' : ' · ya se publica en la web'}</p>
+          <div style="display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line)">${seg(g.yes, g.n, 'var(--ok)')}${seg(g.mid, g.n, 'var(--warn)')}${seg(g.no, g.n, 'var(--bad)')}</div>
+          <p class="sub" style="margin:6px 0 0">Sí ${g.yes} · Más o menos ${g.mid} · No ${g.no}</p></div>`
+      })
+      .join('')
+  } catch {
+    box.innerHTML = '<p class="sub">No se pudieron cargar las encuestas.</p>'
   }
 }
 

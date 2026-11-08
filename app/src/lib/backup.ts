@@ -4,7 +4,7 @@ import { exportFeatures, importFeatures } from './features'
 import { exportGame, importGame } from './game'
 import { exportIncome, importIncome } from './income'
 
-const TABLES = () => [db.accounts, db.transactions, db.loans, db.credits, db.goals, db.budgets, db.recurring, db.supplies, db.products, db.receipts, db.businesses, db.categories, db.pockets, db.transfers, db.trail, db.assets, db.debts, db.snapshots]
+const TABLES = () => [db.accounts, db.transactions, db.loans, db.credits, db.goals, db.budgets, db.recurring, db.supplies, db.products, db.receipts, db.businesses, db.categories, db.pockets, db.transfers, db.trail, db.wishes, db.assets, db.debts, db.snapshots]
 const KEYS = ['accounts', 'transactions', 'loans', 'credits', 'goals', 'budgets']
 
 export type Payload = Record<string, unknown> & { app: 'myfinance'; version: number }
@@ -29,6 +29,7 @@ export async function buildPayload(): Promise<Payload> {
     pockets: await db.pockets.toArray(),
     transfers: await db.transfers.toArray(),
     trail: await db.trail.toArray(),
+    wishes: await db.wishes.toArray(),
     assets: await db.assets.toArray(),
     debts: await db.debts.toArray(),
     snapshots: await db.snapshots.toArray(),
@@ -65,6 +66,7 @@ export async function restorePayload(data: Record<string, unknown>) {
     await db.pockets.bulkPut(pockets as never[])
     await db.transfers.bulkPut((data.transfers ?? []) as never[])
     await db.trail.bulkPut((data.trail ?? []) as never[])
+    await db.wishes.bulkPut((data.wishes ?? []) as never[])
     await db.assets.bulkPut((data.assets ?? []) as never[])
     await db.debts.bulkPut((data.debts ?? []) as never[])
     await db.snapshots.bulkPut((data.snapshots ?? []) as never[])

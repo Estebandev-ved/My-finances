@@ -7,13 +7,14 @@ import { formatCop } from './format'
 import { isGoalDone } from './goalsAssistant'
 import { summarize } from './pockets'
 import { creditLeft } from './business'
+import { salesReminders } from './businessDay'
 import { accruedInterest } from './savings'
 
 const DAY = 86_400_000
 
 export interface Reminder {
   id: string
-  kind: 'loan' | 'credit' | 'budget' | 'supply' | 'recurring' | 'debt' | 'goal'
+  kind: 'loan' | 'credit' | 'budget' | 'supply' | 'recurring' | 'debt' | 'goal' | 'sales'
   /** late = vencido, soon = muy pronto, info = para tener en cuenta */
   level: 'late' | 'soon' | 'info'
   title: string
@@ -28,7 +29,7 @@ const ORDER = { late: 0, soon: 1, info: 2 } as const
 
 /** Todo lo que merece tu atención hoy: cobros, fiados viejos, presupuestos, insumos y movimientos por venir. */
 export async function computeReminders(now = Date.now()): Promise<Reminder[]> {
-  const [loans, credits, pockets, supplies, recurring, txs, debts, goals] = await Promise.all([
+  const [loans, credits, pockets, supplies, recurring, txs, debts, goals, businesses] = await Promise.all([
     db.loans.toArray(),
     db.credits.toArray(),
     db.pockets.toArray(),
@@ -37,6 +38,7 @@ export async function computeReminders(now = Date.now()): Promise<Reminder[]> {
     db.transactions.toArray(),
     db.debts.toArray(),
     db.goals.toArray(),
+    db.businesses.toArray(),
   ])
   const out: Reminder[] = []
   const f = readFeatures()
@@ -106,6 +108,8 @@ export async function computeReminders(now = Date.now()): Promise<Reminder[]> {
     if (days < 0 || days > 3) continue
     out.push({ id: `rec-${r.id}`, kind: 'recurring', level: 'info', title: days <= 0 ? `Hoy se anota: ${r.name}` : `En ${days} d se anota: ${r.name}`, detail: `${r.type === 'income' ? '+' : '−'}${formatCop(r.amount)}`, to: '/mas/recurrentes' })
   }
+
+  if (f.business) out.push(...salesReminders(businesses, txs, now))
 
   return out.sort((a, z) => ORDER[a.level] - ORDER[z.level])
 }

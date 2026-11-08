@@ -257,6 +257,27 @@ service cloud.firestore {
       allow delete: if isOwner(uid) || isAdmin();
     }
 
+    // ── Preguntas de un toque: una respuesta por persona y pregunta (id = "uid_pregunta"). Cada quien ve las suyas
+    //    (para no repetirle); el admin ve todas. Nadie cambia una respuesta ya dada.
+    match /polls/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if okUser()
+        && request.resource.data.keys().hasOnly(['uid', 'poll', 'value', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.poll is string && request.resource.data.poll.size() >= 1 && request.resource.data.poll.size() <= 24
+        && id == request.auth.uid + '_' + request.resource.data.poll
+        && request.resource.data.value in ['yes', 'mid', 'no']
+        && request.resource.data.at == request.time;
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    // ── Resultados de las preguntas, ya sumados (los publica el servicio de correos con mínimo de respuestas):
+    //    la web los lee sin iniciar sesión; no llevan nombres ni respuestas individuales.
+    match /pollStats/{doc} {
+      allow get: if true;
+      allow write: if isAdmin();
+    }
+
     // ── Cupos liberados por inactividad: los escribe el servicio de correos (Admin SDK); solo el admin los ve y marca
     //    cuando decide darle ese cupo a otra persona. `inactivity` (seguimiento de avisos) no lo ve nadie más que el servicio.
     match /released/{uid} {

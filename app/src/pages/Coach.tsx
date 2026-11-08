@@ -5,6 +5,7 @@ import { SpeechBubble } from '../components/Character'
 import { SubPage } from '../components/SubPage'
 import { BenchmarkCard, RecurringCard } from '../components/CoachExtras'
 import { Helpful } from '../components/Helpful'
+import { MoodRadarCard } from '../components/MoodRadarCard'
 import { LoadingScene } from '../components/LoadingScene'
 import { SkelCard } from '../components/Skeletons'
 import { askAiCoach, hasAiConsent, setAiConsent } from '../lib/ai'
@@ -139,6 +140,7 @@ export function CoachPage() {
 
           {coach.enough && <BenchmarkCard report={coach} />}
           <RecurringCard />
+          <MoodRadarCard />
           {coach.enough && <AiAdvice report={coach} />}
 
           <p className="text-center text-[11px] text-muted">Los consejos de arriba se calculan en tu teléfono. Esto es educación financiera, no asesoría de inversión.</p>

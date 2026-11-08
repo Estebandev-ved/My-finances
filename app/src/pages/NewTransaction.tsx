@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowDown, ArrowUp, Camera, Check, ClipboardPaste, CreditCard, Delete, Hash, ImageUp, MapPin, Minus, Plus, Store, X, type LucideIcon } from 'lucide-react'
+import { ArrowDown, ArrowUp, Camera, Check, ClipboardPaste, CreditCard, Delete, Hash, ImageUp, MapPin, Minus, Plus, Snowflake, Store, X, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Avatar } from '../components/Character'
@@ -20,6 +20,7 @@ import { geoPref, getPlace, setGeoPref } from '../lib/geo'
 import { compressImage, loadPhoto, removePhoto, savePhoto } from '../lib/receipts'
 import { addTx, updateTx } from '../lib/transactions'
 import { bogotaIso, todayIso } from '../lib/clock'
+import { COOL_FROM, FEELINGS } from '../lib/cooler'
 import { readBigSpendInfo, type BigSpendInfo } from '../lib/bigSpend'
 
 type TxType = Tx['type']
@@ -90,6 +91,7 @@ function TxForm({ initial }: { initial?: Tx }) {
   const [note, setNote] = useState(initial?.note ?? shared?.merchant ?? '')
   // Día del movimiento (hora de Colombia). Si no lo cambias, se conserva la hora original.
   const [dayIso, setDayIso] = useState(() => bogotaIso(initial?.date ?? Date.now()))
+  const [mood, setMood] = useState<string>(initial?.mood ?? '')
   const [tags, setTags] = useState<string[]>(initial?.tags ?? [])
   const [tagInput, setTagInput] = useState('')
   const [items, setItems] = useState<Record<number, number>>(() => Object.fromEntries((initial?.items ?? []).map((i) => [i.productId, i.qty])))
@@ -276,6 +278,7 @@ function TxForm({ initial }: { initial?: Tx }) {
       hasPhoto: keepPhoto || undefined,
       items: type === 'sale' && itemList.length ? itemList : undefined,
       oneOff: initial?.oneOff,
+      mood: type === 'expense' && mood ? mood : undefined,
     }
     try {
       let id: number
@@ -300,7 +303,7 @@ function TxForm({ initial }: { initial?: Tx }) {
       setNotice('No se pudo guardar. Intenta de nuevo.')
       setSaving(false)
     }
-  }, [feat.goals, canSave, account, card, place, useGeo, items, photo, initial, photoRemoved, type, amount, cat, note, tags, merchant, dayIso])
+  }, [feat.goals, canSave, account, card, place, useGeo, items, photo, initial, photoRemoved, type, amount, cat, note, tags, merchant, dayIso, mood])
 
   // Teclado físico (útil en computador): dígitos, borrar y Enter
   useEffect(() => {
@@ -557,6 +560,28 @@ function TxForm({ initial }: { initial?: Tx }) {
       )}
 
       <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={60} placeholder="Nota (opcional)" className="mt-3 w-full rounded-xl border border-line bg-surface px-4 py-2.5 text-sm outline-none placeholder:text-muted focus:border-brand" />
+
+      {type === 'expense' && (
+        <div className="mt-3">
+          <p className="text-xs text-muted">¿Cómo te sentías al gastar? (opcional, solo para ti)</p>
+          <div className="mt-1.5 flex flex-wrap gap-2" role="group" aria-label="Cómo te sentías">
+            {FEELINGS.map((f) => (
+              <button key={f.id} type="button" aria-pressed={mood === f.id} onClick={() => setMood(mood === f.id ? '' : f.id)} className={`min-h-11 rounded-full border px-3 text-sm ${mood === f.id ? 'border-brand bg-brand/15 font-semibold' : 'border-line bg-surface'}`}>
+                <span aria-hidden="true">{f.emoji}</span> {f.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {type === 'expense' && !initial && amount >= COOL_FROM && (
+        <Link to={`/mas/enfriador?nuevo=1&precio=${amount}&nombre=${encodeURIComponent(note.trim().slice(0, 60))}`} className="mt-3 flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-4 py-2.5 text-sm active:bg-elevated">
+          <Snowflake size={16} className="shrink-0 text-brand-soft" />
+          <span className="min-w-0 flex-1">
+            ¿Fue un antojo? <b>Piénsalo unos días</b> en el Enfriador antes de gastar.
+          </span>
+        </Link>
+      )}
 
       <label className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-2.5 text-sm">
         <span className="text-muted">Fecha del movimiento</span>

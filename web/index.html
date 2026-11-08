@@ -62,7 +62,10 @@ h2{font-size:clamp(1.5rem,4vw,2rem);margin:0 0 8px}
 .rv-head b{font-size:1.6rem}
 .rv-card p{color:var(--text);margin:8px 0 10px}
 .rv-card small{color:var(--muted)}
-#resenas[hidden]{display:none}
+#resenas[hidden],#encuestas[hidden]{display:none}
+.pl-big{font-size:2.2rem;font-weight:800;line-height:1;margin:0 0 6px;color:var(--brand-soft)}
+.pl-bar{height:10px;border-radius:99px;background:color-mix(in srgb,var(--text) 12%,transparent);overflow:hidden;margin:10px 0 6px}
+.pl-bar>i{display:block;height:100%;background:var(--ok);border-radius:99px}
 .dl{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-bottom:22px}
 #apkState{font-size:.9rem;color:var(--muted);margin:0}
 #apkState.ok{color:var(--ok)}
@@ -461,6 +464,12 @@ input[type=range]{border-radius:0}
   </div>
 </div></section>
 
+<section class="block" id="encuestas" hidden><div class="wrap">
+  <h2>Lo que cuentan quienes la usan</h2>
+  <p class="intro">Respuestas reales de personas que usan Myfinance, a preguntas de un toque dentro de la app. Solo mostramos preguntas con al menos 5 respuestas.</p>
+  <div class="grid c3" id="plList"></div>
+</div></section>
+
 <section class="block" id="resenas" hidden><div class="wrap">
   <h2>Lo que dicen los primeros usuarios</h2>
   <p class="intro">Opiniones reales de personas que ya usan Myfinance. Cada una la escribió la propia persona y aceptó que se mostrara aquí.</p>
@@ -507,7 +516,7 @@ input[type=range]{border-radius:0}
 
 <script type="module" src="js/fx.js?v=4"></script>
 <script type="module">
-import { trackVisit, bump, getApkMeta, fetchApk, getReviews } from './js/fb.js'
+import { trackVisit, bump, getApkMeta, fetchApk, getReviews, getPollStats } from './js/fb.js'
 
 const $ = (id) => document.getElementById(id)
 const ua = navigator.userAgent
@@ -532,6 +541,35 @@ addEventListener('scroll', () => {
   const dl = $('descargar').getBoundingClientRect()
   sticky.classList.toggle('show', scrollY > 500 && !(dl.top < innerHeight && dl.bottom > 0))
 }, { passive: true })
+
+// Resultados reales de las preguntas de un toque: solo preguntas con 5 respuestas o más (las filtra el servicio de correos)
+getPollStats().then((polls) => {
+  const LINES = {
+    helps: (p) => `${p}% dice que Myfinance le ha ayudado a entender mejor su plata`,
+    recommend: (p) => `${p}% se la recomendaría a un amigo`,
+    easy: (p) => `${p}% dice que anotar sus gastos le resulta fácil`,
+  }
+  const shown = Object.keys(LINES).filter((id) => polls[id] && polls[id].n >= 5)
+  if (!shown.length) return
+  const box = $('plList')
+  for (const id of shown) {
+    const g = polls[id]
+    const pct = Math.round((g.yes / g.n) * 100)
+    const card = document.createElement('div')
+    card.className = 'card'
+    const big = Object.assign(document.createElement('p'), { className: 'pl-big', textContent: `${pct}%` })
+    const text = Object.assign(document.createElement('p'), { textContent: LINES[id](pct).replace(/^\d+% /, '') })
+    const bar = document.createElement('div')
+    bar.className = 'pl-bar'
+    bar.setAttribute('role', 'img')
+    bar.setAttribute('aria-label', `${pct}% respondió que sí`)
+    bar.append(Object.assign(document.createElement('i'), { style: `width:${pct}%` }))
+    const note = Object.assign(document.createElement('small'), { className: 'sub', textContent: `${g.yes} de ${g.n} personas respondieron que sí` })
+    card.append(big, text, bar, note)
+    box.append(card)
+  }
+  $('encuestas').hidden = false
+})
 
 // Reseñas reales: la sección solo aparece si hay al menos una aprobada. Todo se escribe como texto (nada de HTML ajeno).
 getReviews().then((list) => {

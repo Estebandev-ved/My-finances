@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowDown, ArrowUp, Bell, ChevronDown, Eye, EyeOff, HandCoins, MessageCircleReply, Shield, Sparkles, Store, Target, TrendingUp, Wallet, type LucideIcon } from 'lucide-react'
+import { ArrowDown, ArrowUp, Bell, CalendarCheck, ChevronDown, Eye, EyeOff, HandCoins, MessageCircleReply, Shield, Sparkles, Store, Target, TrendingUp, Wallet, type LucideIcon } from 'lucide-react'
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Avatar, SpeechBubble } from '../components/Character'
@@ -15,7 +15,9 @@ import { RemindersSheet } from '../components/RemindersSheet'
 import { db, type Tx } from '../lib/db'
 import { categoryIcon } from '../lib/categoryIcons'
 import { summarizeMoney } from '../lib/money'
-import { PERIOD_VIEWS, setPeriodView, useIncome } from '../lib/income'
+import { PERIOD_VIEWS, periodOf, setPeriodView, useIncome } from '../lib/income'
+import { debtReserve } from '../lib/debtReserve'
+import { DebtReserveCard } from '../components/DebtReserveCard'
 import { summarizePeriod } from '../lib/myPeriod'
 import { formatCop, formatLongDate, formatSigned, relativeDay, startOfDay } from '../lib/format'
 import { ApkUpdateCard } from '../components/ApkUpdateCard'
@@ -35,7 +37,9 @@ import { SurveyCard } from '../components/SurveyCard'
 import { moodFromScore, UserAvatar } from '../components/UserAvatar'
 import { useAvatar } from '../lib/avatar'
 import { useCoach } from '../lib/coach'
-import { useGame } from '../lib/game'
+import { useGame, useSavedGame } from '../lib/game'
+import { MicroPoll } from '../components/MicroPoll'
+import { CoolerCard } from '../components/CoolerCard'
 import { useReminders } from '../lib/reminders'
 import { useFeatures, type FeatureId } from '../lib/features'
 import { useSession } from '../lib/session'
@@ -61,6 +65,8 @@ export function Home() {
   const pockets = useLiveQuery(() => db.pockets.toArray())
   const txs = useLiveQuery(() => db.transactions.orderBy('date').reverse().toArray())
   const businesses = useLiveQuery(() => db.businesses.toArray())
+  const debts = useLiveQuery(() => db.debts.toArray())
+  const payments = useLiveQuery(() => db.trail.where('date').above(Date.now() - 70 * DAY).toArray())
   const profile = useIncome()
   const [hidden, setHidden] = useState(false)
   const [chart, setChart] = useState(false)
@@ -69,6 +75,7 @@ export function Home() {
   const reminders = useReminders()
   const coach = useCoach()
   const game = useGame()
+  const savedGame = useSavedGame()
   const goalCount = useLiveQuery(() => db.goals.count())
   const wrapped = useWrapped()
   const { cfg: avatarCfg, chosen: avatarChosen } = useAvatar()
@@ -95,6 +102,9 @@ export function Home() {
 
     // Mi mes/quincena/semana: tu ciclo de pago, solo plata personal (lo del negocio va aparte), igual que el Coach
     const period = summarizePeriod(txs, accounts, businesses ?? [], profile, now)
+    // Cuánto toca apartar para deudas en ese mismo periodo (y cuánto falta)
+    const span = periodOf(profile, now)
+    const reserve = debtReserve(debts ?? [], payments ?? [], { start: span.start, end: span.end })
 
     const yesterday = startOfDay(now - DAY)
     const yesterdaySales = txs
@@ -111,13 +121,14 @@ export function Home() {
       expense: period.expense,
       oneOffExpense: period.oneOffExpense,
       word: period.word,
+      reserve,
       rangeLabel: period.rangeLabel,
       thisPeriod: period.word === 'mes' ? 'Este mes' : `Esta ${period.word}`,
       business: period.business,
       yesterdaySales,
       recent: txs.slice(0, 4).map((t) => ({ ...t, account: accountName.get(t.accountId) ?? '' })),
     }
-  }, [accounts, loans, txs, pockets, businesses, profile, clock])
+  }, [accounts, loans, txs, pockets, businesses, debts, payments, profile, clock])
 
   const shown = useCountUp(data?.total ?? 0)
   const says = rufoSays(game, coach, new Date(clock).getHours())
@@ -214,6 +225,18 @@ export function Home() {
               </Link>
             )}
 
+            <CoolerCard />
+
+            {reminders.find((r) => r.kind === 'sales') && (
+              <Link to="/negocios" className="rise t-bar flex items-center gap-3 p-3.5 active:scale-[0.99]">
+                <CalendarCheck size={22} className="shrink-0 text-brand-soft" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold leading-tight">{reminders.filter((r) => r.kind === 'sales').length > 1 ? '¿Cuánto vendiste hoy en tus negocios?' : reminders.find((r) => r.kind === 'sales')!.title}</span>
+                  <span className="block text-xs text-muted">Anota el total del día en un toque, sin producto por producto.</span>
+                </span>
+              </Link>
+            )}
+
             {unread > 0 && (
               <Link to="/mas/ayuda" className="rise t-bar flex items-center gap-3 p-3.5 active:scale-[0.99]">
                 <MessageCircleReply size={22} className="shrink-0 text-brand-soft" />
@@ -251,13 +274,14 @@ export function Home() {
             {game && <ReviewCard firstTxAt={game.firstTxAt} activeDays={game.activeDays} />}
             {game && <SurveyCard firstTxAt={game.firstTxAt} activeDays={game.activeDays} />}
             {game && <PulseCard firstTxAt={game.firstTxAt} activeDays={game.activeDays} />}
+            {game && <MicroPoll activeDays={game.activeDays} firstTxAt={game.firstTxAt} hasDebts={(debts ?? []).some((d) => d.owed > 0 && (d.installment ?? 0) > 0)} pathDays={savedGame.pathDays.length} level={game.level} streak={game.streak} />}
             <WidgetPrompt />
             <InstallCard />
             <PushCard uid={session.uid} />
             <CoinPreorderCard compact />
           </div>
 
-          <PayCycleCard coach={coach} />
+          <PayCycleCard coach={coach} debtPending={data.reserve.pending} />
 
           {/* Zona 2: mi mes */}
           <section className="space-y-3" aria-label={`Mi ${data.word}`}>
@@ -310,6 +334,8 @@ export function Home() {
                 )}
               </p>
             )}
+
+            <DebtReserveCard reserve={data.reserve} free={data.money.free} word={data.word} mask={mask} />
 
             {data.business.count > 0 && (
               <Link to="/negocios" className="rise flex min-h-11 items-center gap-2 rounded-2xl border border-line bg-surface px-3.5 py-2.5 text-xs text-muted active:bg-elevated">

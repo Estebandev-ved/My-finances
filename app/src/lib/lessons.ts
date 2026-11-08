@@ -274,4 +274,37 @@ export const LESSONS: Lesson[] = [
     ],
     quiz: { q: '¿Para qué sirve la revisión semanal?', options: ['Para regañarte', 'Para decidir con datos y ajustar', 'Para no volver a gastar'], answer: 1, why: 'Ver tus números sin culpa te ayuda a corregir a tiempo.' },
   },
+  {
+    id: 'sesgo-anclaje',
+    title: 'El truco del precio "antes"',
+    minutes: 2,
+    body: [
+      'Tu cerebro se agarra del primer número que ve y juzga todo lo demás contra ese número. Es el efecto anclaje: un precio tachado de $400.000 hace que $250.000 parezca una ganga, aunque el producto valga $150.000.',
+      'Antes de comprar, pregúntate: ¿cuánto pagaría si no hubiera visto el precio de antes? Y compara con otra tienda o con lo que te cuesta en horas de tu tiempo.',
+      'Sentirse tentado por un descuento es normal. Lo que ayuda es dejarlo enfriar un par de días en el Enfriador.',
+    ],
+    quiz: { q: 'Ves unas zapatillas de $400.000 tachado y ahora a $250.000. ¿Qué te conviene preguntarte?', options: ['¡Qué ahorro, las compro!', '¿Cuánto pagaría si no hubiera visto el precio de antes?', '¿Cuánto falta para que se acabe la oferta?'], answer: 1, why: 'Quitar el ancla te deja ver el valor real para ti.' },
+  },
+  {
+    id: 'sesgo-fomo',
+    title: 'FOMO: el miedo a quedarte por fuera',
+    minutes: 2,
+    body: [
+      'FOMO es la ansiedad de perderte algo que todos parecen tener o hacer: la salida, el último celular, la inversión de moda. Las redes lo hacen ver peor de lo que es, porque solo muestran lo mejor de los demás.',
+      'Una señal de FOMO: sientes afán y no puedes explicar por qué lo quieres. Pregúntate si lo querrías igual si nadie se enterara.',
+      'Cuando algo es bueno hoy, casi siempre sigue siendo bueno en tres días. Si la urgencia es lo único que lo hace atractivo, mejor espera.',
+    ],
+    quiz: { q: 'Sientes mucho afán por comprar algo que "todos" tienen. ¿Qué haces?', options: ['Compro ya, antes de que se acabe', 'Lo dejo enfriar unos días y vuelvo a decidir', 'Lo compro a cuotas para no sentirlo'], answer: 1, why: 'El afán baja con el tiempo; si el deseo sigue, será una compra más sana.' },
+  },
+  {
+    id: 'sesgo-presente',
+    title: 'Tu "yo de hoy" contra tu "yo del futuro"',
+    minutes: 2,
+    body: [
+      'El sesgo del presente hace que una recompensa pequeña ahora le gane a una mejor más adelante. Por eso cuesta tanto ahorrar: el placer de hoy se siente real, el del futuro se siente lejano.',
+      'Un truco: ponle cara a tu yo del futuro. Una meta con nombre y fecha ("Viaje a Santa Marta, diciembre") pesa más que "ahorrar por si acaso".',
+      'Otro: haz lo bueno fácil y lo impulsivo difícil. Aparta la plata el mismo día que llega y, si te dan ganas de algo, anótalo en el Enfriador antes de pagar.',
+    ],
+    quiz: { q: '¿Qué ayuda más contra el sesgo del presente?', options: ['Confiar en la fuerza de voluntad', 'Ponerle nombre y fecha a la meta y apartar primero', 'No pensar en el futuro'], answer: 1, why: 'Hacer concreto y automático lo del futuro le quita fuerza a la tentación de hoy.' },
+  },
 ]

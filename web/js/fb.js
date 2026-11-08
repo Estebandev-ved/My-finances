@@ -74,6 +74,16 @@ export async function getReviews() {
   }
 }
 
+/** Resultados de las preguntas de un toque, ya sumados (solo las que tienen 5 respuestas o más). */
+export async function getPollStats() {
+  try {
+    const s = await getDoc(doc(db, 'pollStats', 'summary'))
+    return s.exists() ? (s.data().polls ?? {}) : {}
+  } catch {
+    return {}
+  }
+}
+
 export async function getApkMeta() {
   try {
     const s = await getDoc(doc(db, 'siteApk', 'current'))

@@ -12,6 +12,7 @@ import { AuthProvider } from './lib/auth'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { Home } from './pages/Home'
 import { GoalsPage, More } from './pages/More'
+import { CoolerPage } from './pages/Cooler'
 import { Movements } from './pages/Movements'
 import { NewTransaction } from './pages/NewTransaction'
 
@@ -108,6 +109,7 @@ export default function App() {
               <Route path="mas/simulador" element={<SimulatorPage />} />
               <Route path="mas/novedades" element={<NovedadesPage />} />
               <Route path="mas/metas" element={<GoalsPage />} />
+              <Route path="mas/enfriador" element={<CoolerPage />} />
               <Route path="mas/presupuesto" element={<BudgetPage />} />
               <Route path="mas/recurrentes" element={<RecurringPage />} />
               <Route path="mas/inventario" element={<InventoryPage />} />

@@ -1,6 +1,7 @@
 import { SkelList } from '../components/Skeletons'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { categoryIcon } from '../lib/categoryIcons'
+import { feelingEmoji, feelingLabel } from '../lib/cooler'
 import { Camera, ExternalLink, HandCoins, MapPin, PiggyBank, Pencil, Search, SlidersHorizontal, Trash2, Undo2, UserMinus, UserPlus, X, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -254,6 +255,11 @@ export function Movements() {
                               </span>
                               {t.hasPhoto && <Camera size={11} className="shrink-0" aria-label="Tiene foto" />}
                               {t.place && <MapPin size={11} className="shrink-0" aria-label="Tiene lugar" />}
+                              {t.mood && feelingEmoji(t.mood) && (
+                                <span className="shrink-0" role="img" aria-label={`Te sentías ${feelingLabel(t.mood)?.toLowerCase()}`}>
+                                  {feelingEmoji(t.mood)}
+                                </span>
+                              )}
                             </span>
                             {t.tags && <span className="block truncate text-[11px] text-brand-soft">{t.tags.map((g) => `#${g}`).join(' ')}</span>}
                           </span>

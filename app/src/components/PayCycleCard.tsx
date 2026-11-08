@@ -1,6 +1,7 @@
 import { CalendarClock, Wallet } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { CoachReport } from '../lib/coach'
+import { perDayAfterDebts } from '../lib/debtReserve'
 import { formatCop } from '../lib/format'
 import { cycleOf, useIncome } from '../lib/income'
 import { Ticket } from './Ticket'
@@ -12,7 +13,7 @@ const DAY = 86_400_000
  * En el inicio: cuánto falta para tu próximo pago y cuánto puedes gastar por día para llegar.
  * Quien aún no contó cómo le entra la plata ve una invitación a hacerlo.
  */
-export function PayCycleCard({ coach }: { coach: CoachReport | undefined }) {
+export function PayCycleCard({ coach, debtPending = 0 }: { coach: CoachReport | undefined; debtPending?: number }) {
   const profile = useIncome()
 
   if (!profile.chosen) {
@@ -30,7 +31,8 @@ export function PayCycleCard({ coach }: { coach: CoachReport | undefined }) {
   const cycle = cycleOf(profile)
   if (!cycle.hasPayday) return null
   const toNext = Math.max(0, Math.round((cycle.end - nowMs()) / DAY))
-  const perDay = coach?.enough && coach.perDay !== null && coach.daysLeft > 0 ? coach.perDay : null
+  // Lo que se puede gastar por día ya descuenta lo que falta por pagar de deudas en este periodo
+  const perDay = coach?.enough && coach.perDay !== null && coach.daysLeft > 0 ? perDayAfterDebts(coach.perDay, coach.daysLeft, { pending: debtPending }) : null
   const payday = cycle.dayIn === 1
 
   return (

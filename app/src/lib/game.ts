@@ -128,6 +128,15 @@ export const claimPathReward = (day: string): boolean => {
   return true
 }
 
+/** Premio por dejar pasar un antojo en el Enfriador: 3 monedas de Tití (sin valor real) y XP, una sola vez por antojo. */
+export const RESIST_COINS = 3
+export const claimResist = (wishId: number): boolean => {
+  const key = `resiste:${wishId}`
+  if (!Number.isInteger(wishId) || saved.claimed.includes(key)) return false
+  write({ ...saved, coins: saved.coins + RESIST_COINS, claimed: [...saved.claimed, key] })
+  return true
+}
+
 /** Cuántos de los últimos 14 días completó la ruta (para las cifras resumen, solo si la persona aceptó compartir hábitos). */
 export const pathDaysLast14 = (pathDays: string[], todayIso: string) => {
   const from = new Date(Date.parse(`${todayIso}T12:00:00Z`) - 13 * DAY).toISOString().slice(0, 10)

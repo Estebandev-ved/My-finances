@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, Bell, CalendarCheck, ChevronDown, Eye, EyeOff, Hand
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Avatar, SpeechBubble } from '../components/Character'
-import type { TitiMood } from '../components/Titi'
+import { Titi, type TitiMood } from '../components/Titi'
 import { CoinPreorderCard } from '../components/CoinPreorderCard'
 import { FirstSteps } from '../components/FirstSteps'
 import { InstallCard } from '../components/InstallCard'
@@ -40,6 +40,8 @@ import { useCoach } from '../lib/coach'
 import { useGame, useSavedGame } from '../lib/game'
 import { MicroPoll } from '../components/MicroPoll'
 import { CoolerCard } from '../components/CoolerCard'
+import { MarketTodayCard } from '../components/MarketTodayCard'
+import { IncomeGrowthCard } from '../components/IncomeGrowthCard'
 import { useReminders } from '../lib/reminders'
 import { useFeatures, type FeatureId } from '../lib/features'
 import { useSession } from '../lib/session'
@@ -181,26 +183,36 @@ export function Home() {
       ) : (
         <>
           <section className="hero-card t-ink-line rise overflow-hidden p-5" style={{ animationDelay: '60ms' }}>
-            <div className="flex items-center justify-between text-xs font-medium tracking-wider text-muted">
-              <span className="flex items-center gap-1.5">
-                PATRIMONIO TOTAL
-                <button aria-label={hidden ? 'Mostrar saldo' : 'Ocultar saldo'} onClick={() => setHidden((h) => !h)}>
-                  {hidden ? <EyeOff size={14} /> : <Eye size={14} />}
-                </button>
-              </span>
-              <span className="flex items-center gap-1 rounded-full bg-income/15 px-2 py-0.5 text-[11px] text-income">
-                <TrendingUp size={12} />
-                {data.growth >= 0 ? '+' : ''}
-                {data.growth.toFixed(1)}% en 30 días
-              </span>
+            <span className="hero-dots" aria-hidden="true" />
+            <div className="relative flex items-start gap-3">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between text-xs font-medium tracking-wider text-muted">
+                  <span className="flex items-center gap-1.5">
+                    PATRIMONIO TOTAL
+                    <button aria-label={hidden ? 'Mostrar saldo' : 'Ocultar saldo'} onClick={() => setHidden((h) => !h)}>
+                      {hidden ? <EyeOff size={14} /> : <Eye size={14} />}
+                    </button>
+                  </span>
+                </div>
+                <p className="tabular mt-2 font-display text-[44px] font-bold leading-none tracking-tight">{mask(formatCop(shown))}</p>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <span className="flex items-center gap-1 rounded-full bg-income/15 px-2 py-0.5 text-[11px] font-semibold text-income">
+                    <TrendingUp size={12} />
+                    {data.growth >= 0 ? '+' : ''}
+                    {data.growth.toFixed(1)}% · 30 días
+                  </span>
+                  <button onClick={() => setChart((v) => !v)} aria-expanded={chart} className="flex min-h-9 items-center gap-1 rounded-full border border-line/60 bg-surface/30 px-2.5 py-0.5 text-[11px] font-semibold text-brand-soft">
+                    {chart ? 'Ocultar evolución' : 'Ver evolución'}
+                    <ChevronDown size={12} className={`transition-transform ${chart ? 'rotate-180' : ''}`} />
+                  </button>
+                </div>
+              </div>
+              <div className="shrink-0 titi-pulse" aria-hidden="true">
+                <Titi mood={titiMood} size={82} />
+              </div>
             </div>
-            <p className="tabular mt-2 font-display text-4xl font-bold leading-none tracking-tight">{mask(formatCop(shown))}</p>
-            <button onClick={() => setChart((v) => !v)} aria-expanded={chart} className="mt-2 flex min-h-11 items-center gap-1 text-xs font-semibold text-brand-soft">
-              {chart ? 'Ocultar evolución' : 'Ver evolución'}
-              <ChevronDown size={14} className={`transition-transform ${chart ? 'rotate-180' : ''}`} />
-            </button>
             {chart && (
-              <div className="h-16 w-full">
+              <div className="relative mt-3 h-16 w-full">
                 <Suspense fallback={null}>
                   <HeroChart data={data.series} />
                 </Suspense>
@@ -214,7 +226,7 @@ export function Home() {
           <DailyPathCard />
 
           {/* Un solo aviso a la vez, el más importante (ver .for-you en index.css); el orden de abajo es la prioridad */}
-          <div className="for-you empty:hidden space-y-5">
+          <div className="for-you stagger empty:hidden space-y-5">
             {game?.streakAtRisk && (
               <Link to="/nuevo" className="rise t-bar t-bar-warn flex items-center gap-3 p-3.5 active:scale-[0.99]">
                 <Glyph k="🔥" size={26} className="shrink-0 text-warn" />
@@ -282,12 +294,17 @@ export function Home() {
           </div>
 
           <PayCycleCard coach={coach} debtPending={data.reserve.pending} />
+          <MarketTodayCard />
+          <IncomeGrowthCard txs={txs ?? []} mask={mask} />
 
           {/* Zona 2: mi mes */}
           <section className="space-y-3" aria-label={`Mi ${data.word}`}>
             <div className="rise flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <h2 className="h-mark font-display text-base font-bold">Mi {data.word}</h2>
+                <div className="h-section">
+                  <span className="h-section-ico"><CalendarCheck size={15} /></span>
+                  <h2 className="h-mark font-display text-base font-bold">Mi {data.word}</h2>
+                </div>
                 <p className="mt-1 text-xs text-muted">{data.rangeLabel ?? 'Del 1 al último día del mes'}</p>
               </div>
               <div role="radiogroup" aria-label="Cómo contar el periodo" className="flex shrink-0 gap-1">
@@ -301,17 +318,17 @@ export function Home() {
 
             <div className="rise grid grid-cols-2 gap-3" style={{ animationDelay: '120ms' }}>
               <div className="t-big t-big-income p-4">
-                <p className="flex items-center gap-1 text-xs text-muted">
-                  <ArrowUp size={13} className="text-income" /> Ingresos
+                <p className="flex items-center gap-1 text-xs font-semibold tracking-wide text-muted">
+                  <ArrowUp size={13} className="text-income" /> INGRESOS
                 </p>
-                <p className="tabular mt-1 font-display text-lg font-bold text-income">{mask(formatSigned(data.income, '+'))}</p>
+                <p className="tabular mt-1 font-display text-xl font-bold text-income">{mask(formatSigned(data.income, '+'))}</p>
                 <p className="mt-0.5 text-xs text-muted">{data.incomeCount} {data.incomeCount === 1 ? 'entrada' : 'entradas'}</p>
               </div>
               <div className="t-big t-big-expense p-4">
-                <p className="flex items-center gap-1 text-xs text-muted">
-                  <ArrowDown size={13} className="text-expense" /> Gastos
+                <p className="flex items-center gap-1 text-xs font-semibold tracking-wide text-muted">
+                  <ArrowDown size={13} className="text-expense" /> GASTOS
                 </p>
-                <p className="tabular mt-1 font-display text-lg font-bold text-expense">{mask(formatSigned(data.expense, '−'))}</p>
+                <p className="tabular mt-1 font-display text-xl font-bold text-expense">{mask(formatSigned(data.expense, '−'))}</p>
                 <p className="mt-0.5 text-xs text-muted">Se ve en Movimientos</p>
               </div>
             </div>
@@ -350,8 +367,10 @@ export function Home() {
 
             <div className="rise grid gap-2" style={{ animationDelay: '240ms', gridTemplateColumns: `repeat(${shortcuts.length}, minmax(0, 1fr))` }}>
               {shortcuts.map(({ to, label, icon: Icon }) => (
-                <Link key={label} to={to} className="flex min-h-14 flex-col items-center justify-center gap-1.5 rounded-2xl border border-line bg-elevated py-3 text-xs font-medium transition-transform active:scale-95">
-                  <Icon size={22} strokeWidth={1.8} className="text-brand-soft" />
+                <Link key={label} to={to} className="shortcut-chip flex min-h-14 flex-col items-center justify-center gap-1.5 rounded-2xl border border-line bg-elevated py-3 text-xs font-semibold transition-transform active:scale-95">
+                  <span className="flex size-8 items-center justify-center rounded-xl bg-brand/15 text-brand-soft">
+                    <Icon size={18} strokeWidth={2} />
+                  </span>
                   {label}
                 </Link>
               ))}
@@ -361,7 +380,10 @@ export function Home() {
           {/* Zona 3: actividad */}
           <section className="rise" style={{ animationDelay: '300ms' }} aria-label="Actividad">
             <div className="mb-2 flex items-center justify-between">
-              <h2 className="h-mark font-display text-base font-bold">Últimos movimientos</h2>
+              <div className="h-section">
+                <span className="h-section-ico"><ArrowDown size={14} /></span>
+                <h2 className="h-mark font-display text-base font-bold">Últimos movimientos</h2>
+              </div>
               <Link to="/movimientos" className="flex min-h-11 items-center text-xs font-semibold text-brand-soft">
                 Ver todos
               </Link>

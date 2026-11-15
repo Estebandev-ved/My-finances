@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { nowMs } from '../lib/clock'
 import { fetchAnswered, nextPoll, readPollState, sendPollAnswer, withAnswered, withSnooze, writePollState, type PollValue } from '../lib/microPolls'
+import { marketOpens } from '../lib/marketToday'
 import { INVITE_URL, inviteMessage, shareText } from '../lib/share'
 import { useSession } from '../lib/session'
 import { Avatar } from './Character'
@@ -21,7 +22,7 @@ export function MicroPoll({ activeDays, firstTxAt, hasDebts, pathDays, level, st
   const { uid } = useSession()
   const [state, setState] = useState(readPollState)
   const [done, setDone] = useState<{ poll: string; value: PollValue } | null>(null)
-  const poll = nextPoll(state, { now: nowMs(), activeDays, firstTxAt, hasDebts, pathDays })
+  const poll = nextPoll(state, { now: nowMs(), activeDays, firstTxAt, hasDebts, pathDays, marketOpens: marketOpens() })
 
   // Si ya contestó en otro celular (o antes de reinstalar), no se le repite
   useEffect(() => {

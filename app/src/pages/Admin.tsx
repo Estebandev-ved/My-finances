@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { AdminMail } from '../components/AdminMail'
+import { AdminTeam } from '../components/AdminTeam'
+import { AdminNews } from '../components/AdminNews'
 import { AdminListen } from '../components/AdminListen'
 import { AllyReport } from '../components/AllyReport'
 import { AdminUsage } from '../components/AdminUsage'
@@ -61,7 +63,7 @@ function ago(ts?: Timestamp | null) {
 const tooltipStyle = { background: '#1f1f25', border: '1px solid #2a2a32', borderRadius: 12, fontSize: 12 }
 
 export function Admin() {
-  const { isAdmin, user } = useAuth()
+  const { isAdmin, isOwnerAdmin, user } = useAuth()
   const [users, setUsers] = useState<(UserDoc & { uid: string })[] | null>(null)
   const [stats, setStats] = useState<Map<string, Stats>>(new Map())
   const [error, setError] = useState('')
@@ -189,6 +191,8 @@ export function Admin() {
           <CoinPreordersSection />
 
           <InvitesSection invites={invites} adminUid={user.uid} />
+          {isOwnerAdmin && user.email && <AdminTeam ownerEmail={user.email} />}
+          <AdminNews />
           <AdminMail />
 
           {sharing.length === 0 ? (

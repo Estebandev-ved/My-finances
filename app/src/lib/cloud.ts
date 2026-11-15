@@ -75,11 +75,14 @@ export async function loadProfile(uid: string): Promise<Profile | null> {
 }
 
 export async function saveConsent(uid: string, name: string, email: string, share: boolean, emailReminders = false) {
-  const p = { displayName: name, email, shareStats: share, emailReminders, createdAt: serverTimestamp(), lastSeen: serverTimestamp(), consentAt: serverTimestamp(), ...(viaApk() ? { viaApk: true } : {}) }
+  // Quien vuelve a aceptar (ya tenía perfil) conserva su fecha de registro original
+  const prev = await getDoc(profileRef(uid)).catch(() => null)
+  const keepCreated = !!prev?.exists() && !!prev.data().createdAt
+  const p = { displayName: name, email, shareStats: share, emailReminders, ...(keepCreated ? {} : { createdAt: serverTimestamp() }), lastSeen: serverTimestamp(), consentAt: serverTimestamp(), ...(viaApk() ? { viaApk: true } : {}) }
   await setDoc(profileRef(uid), p, { merge: true })
   cacheProfile(uid, { displayName: name, email, shareStats: share, emailReminders, consentAt: null })
-  if (share) await pushStats(uid, name, email)
-  // Si falla, la próxima sincronización lo deja listo (startSync lo repite al abrir)
+  // Lo esencial (el perfil) ya quedó guardado. Si alguno de estos falla, startSync lo repite al abrir la app
+  if (share) await pushStats(uid, name, email).catch(() => undefined)
   if (emailReminders) await pushNotify(uid, name, email).catch(() => undefined)
 }
 

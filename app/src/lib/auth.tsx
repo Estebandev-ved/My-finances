@@ -13,13 +13,17 @@ import {
   type User,
 } from 'firebase/auth'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { isGrantedAdmin } from './admins'
 import { ADMIN_EMAIL, auth } from './firebase'
 
 interface AuthValue {
   user: User | null
   /** false mientras Firebase recupera la sesión guardada */
   ready: boolean
+  /** Dueño o administrador nombrado por el dueño */
   isAdmin: boolean
+  /** Solo el dueño: puede nombrar o quitar administradores */
+  isOwnerAdmin: boolean
   signUp: (name: string, email: string, password: string) => Promise<void>
   signIn: (email: string, password: string) => Promise<void>
   /** Entrar con la cuenta de Google (ventana emergente; redirección si está bloqueada) */
@@ -40,12 +44,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false)
   const [version, bump] = useState(0)
   const [redirectError, setRedirectError] = useState('')
+  const [granted, setGranted] = useState(false)
 
+  // Se espera a saber si el dueño le dio admin antes de marcar "listo", para no mostrar la pantalla de invitación de más
   useEffect(
     () =>
       onAuthStateChanged(auth, (u) => {
-        setUser(u)
-        setReady(true)
+        void (async () => {
+          setGranted(u && u.emailVerified && u.email !== ADMIN_EMAIL ? await isGrantedAdmin(u.email) : false)
+          setUser(u)
+          setReady(true)
+        })()
       }),
     [],
   )
@@ -59,6 +68,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!auth.currentUser) return
     await auth.currentUser.reload()
     await auth.currentUser.getIdToken(true) // para que las reglas vean email_verified
+    const u = auth.currentUser
+    setGranted(u.emailVerified && u.email !== ADMIN_EMAIL ? await isGrantedAdmin(u.email) : false)
     bump((n) => n + 1)
   }, [])
 
@@ -66,7 +77,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     () => ({
       user,
       ready,
-      isAdmin: !!user && user.emailVerified && user.email === ADMIN_EMAIL,
+      isAdmin: !!user && user.emailVerified && (user.email === ADMIN_EMAIL || granted),
+      isOwnerAdmin: !!user && user.emailVerified && user.email === ADMIN_EMAIL,
       signUp: async (name, email, password) => {
         const cred = await createUserWithEmailAndPassword(auth, email.trim(), password)
         await updateProfile(cred.user, { displayName: name.trim() })
@@ -102,7 +114,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }),
     // `version` fuerza recalcular el valor cuando se edita el usuario sin cambiar su identidad (nombre, verificación)
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-    [user, ready, refreshUser, version, redirectError],
+    [user, ready, refreshUser, version, redirectError, granted],
   )
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>

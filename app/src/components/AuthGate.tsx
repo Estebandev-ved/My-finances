@@ -62,7 +62,8 @@ function Signed({ user, children }: { user: User; children: React.ReactNode }) {
         await bootstrapLocalData(user.uid)
         const profile = await loadProfile(user.uid)
         if (cancelled) return
-        if (!profile) setPhase('consent')
+        // Sin perfil, o con un perfil que eligió "privado" antes de que aceptar fuera obligatorio: vuelve a los términos
+        if (!profile || !profile.shareStats) setPhase('consent')
         else {
           setShareState(profile.shareStats)
           setEmailState(!!profile.emailReminders)

@@ -211,9 +211,114 @@ body {
 
 /* Tarjeta de patrimonio: degradado rojo oscuro a negro */
 .hero-card {
+  position: relative;
   background:
     radial-gradient(120% 90% at 100% 0%, rgb(37 131 116 / 0.45), transparent 60%),
     linear-gradient(160deg, #10312c 0%, #161c1d 70%);
+}
+
+/* Marcas de esquina estilo cómic: cuatro ángulos pequeños en la hero */
+.hero-card::before,
+.hero-card::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--stroke);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.hero-card::before {
+  top: 8px;
+  left: 8px;
+  border-right: none;
+  border-bottom: none;
+}
+.hero-card::after {
+  bottom: 8px;
+  right: 8px;
+  border-left: none;
+  border-top: none;
+}
+
+/* Trama de puntitos sutil detrás del saldo */
+.hero-dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(color-mix(in srgb, var(--stroke) 10%, transparent) 1px, transparent 1.4px);
+  background-size: 14px 14px;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Chip de sección: un sello chico junto al título */
+.section-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-brand) 18%, transparent);
+  color: var(--color-brand-soft);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Grid de atajos con "chip" de icono */
+.shortcut-chip {
+  position: relative;
+  overflow: hidden;
+}
+.shortcut-chip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(60% 50% at 50% 0%, color-mix(in srgb, var(--color-brand) 14%, transparent), transparent 70%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+.shortcut-chip:active::before {
+  opacity: 1;
+}
+
+/* Stagger: cada hijo con .rise se demora un pelito más (se ve como "cascada") */
+.stagger > .rise:nth-child(1) { animation-delay: 40ms; }
+.stagger > .rise:nth-child(2) { animation-delay: 80ms; }
+.stagger > .rise:nth-child(3) { animation-delay: 120ms; }
+.stagger > .rise:nth-child(4) { animation-delay: 160ms; }
+.stagger > .rise:nth-child(5) { animation-delay: 200ms; }
+.stagger > .rise:nth-child(6) { animation-delay: 240ms; }
+.stagger > .rise:nth-child(7) { animation-delay: 280ms; }
+.stagger > .rise:nth-child(8) { animation-delay: 320ms; }
+
+/* Titulares de sección: ícono + texto alineados, sin ruido visual */
+.h-section {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.h-section-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--color-brand) 16%, var(--color-surface));
+  color: var(--color-brand-soft);
+  flex-shrink: 0;
+}
+
+/* Pulso suave del Tití en el hero (desactivado con prefers-reduced-motion abajo) */
+@keyframes titi-pulse {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+.titi-pulse {
+  animation: titi-pulse 3.2s ease-in-out infinite;
 }
 
 @keyframes rise {
@@ -758,6 +863,7 @@ body {
   .confetti,
   .av-blink,
   .av-breathe,
+  .titi-pulse,
   .fade-in {
     animation: none;
   }

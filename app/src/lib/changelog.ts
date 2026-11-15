@@ -26,6 +26,66 @@ export interface Release {
  */
 export const RELEASES: Release[] = [
   {
+    id: '2026-11-17-ingresos-3-anos',
+    date: '2026-11-17',
+    title: 'Tus ingresos y tus próximos 3 años',
+    intro: 'En el Inicio, una tarjeta nueva mira cómo han cambiado tus ingresos y te muestra qué pasaría en 3 años con lo que ganas hoy.',
+    items: [
+      { icon: 'target', title: 'Antes y ahora', body: 'Compara lo que ganabas al mes en tus primeros meses con lo de los últimos, y te dice si tu ingreso subió, bajó o se mantiene.' },
+      { icon: 'target', title: 'Tus próximos 3 años', body: 'Cuánto entraría si sigues ganando lo de hoy, cuánto si tu ingreso sigue creciendo a tu ritmo, y cuánto sumarías apartando el 10, 20 o 30 % cada mes.' },
+      { icon: 'target', title: 'Lo que antes te tomaba', body: 'Si tu ingreso sube mucho, te cuenta cuánto tiempo te tomaba antes ganar lo que ganaste esta semana o este mes. Es una simulación en pesos de hoy, no una promesa ni una recomendación de inversión.' },
+    ],
+  },
+  {
+    id: '2026-11-16-dolar-hoy',
+    date: '2026-11-16',
+    title: 'Dólar hoy en el Inicio',
+    intro: 'Una línea tranquila con el dólar del día y, si la abres, qué significa para ti según tu colchón.',
+    items: [
+      { icon: 'target', title: 'Dólar hoy', body: 'Ves el dólar y si subió o bajó frente a ayer. Toca la línea para ver una idea sencilla según tu colchón y lo que tienes libre. Es solo educativo: no es una recomendación de inversión.', to: '/mas/mercado' },
+      { icon: 'target', title: 'Noticias en palabras sencillas', body: 'Dentro de la tarjeta verás hasta 2 titulares recientes escritos por el equipo, con qué significan para ti, un enlace a la fuente y "Explícamelo en 1 minuto", que te lleva a una lección corta (y te da XP al completarla).', to: '/mas/logros' },
+      { icon: 'target', title: 'Tú decides si la ves', body: 'Puedes ocultarla con "No mostrar más" y volver a activarla en Ajustes, junto al precio del USDT.' },
+    ],
+  },
+  {
+    id: '2026-11-15-inicio-visual',
+    date: '2026-11-15',
+    title: 'El Inicio se ve mejor',
+    intro: 'Rediseñamos el Inicio para que todo se entienda al abrir la app: el saldo gigante, Tití al lado y las secciones con sus propios íconos.',
+    items: [
+      { icon: 'target', title: 'Saldo más grande y Tití al lado', body: 'El patrimonio total ahora se lee grandísimo y Tití aparece a la derecha con el ánimo del momento (duerme de noche, celebra si anotaste, se preocupa si la racha corre peligro).' },
+      { icon: 'target', title: 'Secciones más claras', body: 'Mi mes y Últimos movimientos arrancan con un íconito, para ubicarte más rápido. Los avisos de Para ti aparecen en cascada suave.' },
+      { icon: 'target', title: 'Atajos con chip de color', body: 'Mesada, Ventas, Préstamos y Metas ahora traen un cuadrito de color detrás del ícono, para que el dedo apunte al botón.' },
+    ],
+  },
+  {
+    id: '2026-11-08-ventas-ingreso',
+    date: '2026-11-08',
+    title: 'Tus ingresos del negocio cuentan como ventas',
+    intro: 'Si anotas un ingreso con la categoría de tu negocio, ya aparece en sus ventas.',
+    items: [
+      { icon: 'target', title: 'Ingreso con categoría del negocio', body: 'Al anotar un ingreso, elige la categoría de ventas de tu negocio (por ejemplo Granizados). Se suma a las ventas y a la ganancia en Negocios. Los ingresos que ya anotaste con esa categoría también cuentan.', to: '/negocios' },
+    ],
+  },
+  {
+    id: '2026-11-08-aceptar-error',
+    date: '2026-11-08',
+    title: 'Aceptar los términos ya no se queda trabado',
+    intro: 'Arreglamos el botón de aceptar, y si algo falla ahora te dice la causa. Además, los textos son más cortos y hablamos como equipo.',
+    items: [
+      { icon: 'target', title: 'Mensajes claros', body: 'Si no hay internet o el servidor no responde, la app te lo dice con palabras sencillas en vez de un error genérico.' },
+    ],
+  },
+  {
+    id: '2026-11-08-terminos-admin',
+    date: '2026-11-08',
+    title: 'Términos para usar la app y más administradores',
+    intro: 'Myfinance te da mejores consejos con tus datos, así que aceptar los términos es necesario para usarla.',
+    items: [
+      { icon: 'target', title: 'Aceptar para usar', body: 'Al entrar aceptas los términos: se suman tus cifras resumen (nunca cada gasto ni nota) y con eso te damos consejos a tu medida. Si quieres retirar tu permiso, puedes eliminar tu cuenta en Ajustes.', to: '/mas/ajustes' },
+    ],
+  },
+  {
     id: '2026-11-14-ventas-del-dia',
     date: '2026-11-14',
     title: 'Ventas del día, sin anotar una por una',

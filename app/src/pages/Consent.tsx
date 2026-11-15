@@ -13,7 +13,7 @@ const SHARED = [
   'Ventas y ganancia de tus negocios del mes, si tienes',
   'La última vez que abriste la app',
 ]
-const PRIVATE = ['Cada gasto, nota, foto o lugar', 'A quién le prestas y quién te debe', 'Cómo se llaman tus metas', 'Tus contraseñas: nadie las ve, ni yo']
+const PRIVATE = ['Cada gasto, nota, foto o lugar', 'A quién le prestas y quién te debe', 'Cómo se llaman tus metas', 'Tus contraseñas: nadie las ve, ni nosotros']
 
 /** Pantalla de consentimiento: la persona decide qué se comparte con el admin antes de usar la app. */
 export function Consent({ name, onChoose }: { name: string; onChoose: (share: boolean, emailReminders: boolean) => Promise<void> }) {
@@ -22,14 +22,19 @@ export function Consent({ name, onChoose }: { name: string; onChoose: (share: bo
   const [mail, setMail] = useState(true)
   const [error, setError] = useState('')
 
-  const choose = async (share: boolean) => {
+  // Aceptar los términos es la condición para usar la app: sin los datos no hay consejos a la medida
+  const accept = async () => {
     setBusy(true)
     setError('')
     try {
-      setHabitConsent(share)
-      await onChoose(share, mail)
-    } catch {
-      setError('No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.')
+      setHabitConsent(true)
+      await onChoose(true, mail)
+    } catch (e) {
+      const code = typeof e === 'object' && e && 'code' in e ? String((e as { code: unknown }).code) : ''
+      if (typeof navigator !== 'undefined' && !navigator.onLine) setError('No hay internet en este momento. Conéctate al wifi o a tus datos e inténtalo de nuevo.')
+      else if (code.includes('permission-denied')) setError('Tu cuenta no tiene permiso para guardar. Cierra sesión, entra de nuevo y, si sigue igual, escríbenos con este código: permission-denied.')
+      else if (code.includes('unavailable') || code.includes('network') || code.includes('deadline')) setError('No se pudo conectar con el servidor. Revisa tu internet e inténtalo de nuevo.')
+      else setError(`No se pudo guardar${code ? ` (código: ${code})` : e instanceof Error ? ` (${e.message.slice(0, 80)})` : ''}. Inténtalo de nuevo; si sigue, avísanos con ese texto.`)
       setBusy(false)
     }
   }
@@ -41,12 +46,12 @@ export function Consent({ name, onChoose }: { name: string; onChoose: (share: bo
         <h1 className="font-display text-2xl font-bold leading-tight">Antes de empezar, {name.split(' ')[0]}</h1>
       </div>
       <p className="mt-4 text-sm text-muted">
-        Esta app la estamos armando entre amigos y queremos que sirva de verdad para ahorrar. Por eso te pedimos una mano: <b className="text-ink">tú decides</b> si sumas tus números al grupo. Si cambias de opinión, lo apagas en Más → Ajustes y se borra lo compartido.
+        Myfinance te da mejores consejos según <b className="text-ink">tus datos</b>. Por eso, <b className="text-ink">para usarla necesitas aceptar estos términos</b>. Tus movimientos siguen siendo solo tuyos.
       </p>
 
       <section className="mt-5 rounded-2xl border border-income/30 bg-surface p-4">
         <h2 className="flex items-center gap-2 font-display text-sm font-bold text-income">
-          <Eye size={16} /> Si cuentas conmigo, se suma esto
+          <Eye size={16} /> Al aceptar, se suma esto
         </h2>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-muted">
           {SHARED.map((s) => (
@@ -69,7 +74,7 @@ export function Consent({ name, onChoose }: { name: string; onChoose: (share: bo
       <section className="mt-3 rounded-2xl border border-brand/30 bg-surface p-4">
         <h2 className="font-display text-sm font-bold">¿Para qué lo usamos?</h2>
         <p className="mt-2 text-xs leading-relaxed text-muted">
-          Con los números de todos armamos estadísticas del grupo para ver si la app de verdad ayuda a ahorrar y a mejorar los hábitos. Yo, como admin, veo tus cifras con tu nombre para poder ayudarte. Hacia afuera, esas estadísticas salen <b className="text-ink">siempre anónimas y juntas</b>, nunca con tu nombre ni tus movimientos, y más adelante podríamos mostrarlas a aliados (por ejemplo bancos o fintechs) que quieran apoyar la educación financiera.
+          Con los números de todos armamos estadísticas para saber si la app ayuda a ahorrar y para darte mejores consejos. Hacia afuera salen <b className="text-ink">siempre anónimas y juntas</b>, nunca con tu nombre ni tus movimientos.
         </p>
       </section>
 
@@ -100,12 +105,10 @@ export function Consent({ name, onChoose }: { name: string; onChoose: (share: bo
       </div>
 
       <div className="mt-auto space-y-2 pt-6">
-        <button onClick={() => void choose(true)} disabled={busy} className="w-full rounded-2xl bg-brand py-3.5 font-display font-bold text-white disabled:opacity-60">
-          Sí, cuenten conmigo
+        <button onClick={() => void accept()} disabled={busy} className="w-full rounded-2xl bg-brand py-3.5 font-display font-bold text-white disabled:opacity-60">
+          Acepto los términos y empiezo
         </button>
-        <button onClick={() => void choose(false)} disabled={busy} className="w-full rounded-2xl bg-elevated py-3.5 text-sm font-semibold disabled:opacity-60">
-          Prefiero mantenerlo privado
-        </button>
+        <p className="text-center text-[11px] text-muted">Sin aceptar no podemos darte consejos a tu medida, así que no se puede usar la app.</p>
       </div>
     </div>
   )

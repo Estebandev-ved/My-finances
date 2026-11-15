@@ -52,4 +52,12 @@ describe('preguntas de un toque', () => {
     expect(nextPoll(s, ctx({ pathDays: 3 }))?.id).toBe('path')
     expect(nextPoll(withAnswered(s, 'path', NOW - 5 * DAY), ctx({ hasDebts: true }))?.id).toBe('debts')
   })
+
+  it('la pregunta de "Mercado hoy" solo sale a quien abrió la tarjeta al menos 2 veces', () => {
+    let s = EMPTY_STATE
+    for (const id of ['helps', 'easy', 'recommend', 'titi', 'emails']) s = withAnswered(s, id, NOW - 5 * DAY)
+    expect(nextPoll(s, ctx())).toBeNull()
+    expect(nextPoll(s, ctx({ marketOpens: 1 }))).toBeNull()
+    expect(nextPoll(s, ctx({ marketOpens: 2 }))?.id).toBe('market')
+  })
 })

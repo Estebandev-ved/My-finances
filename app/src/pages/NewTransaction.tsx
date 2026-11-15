@@ -55,6 +55,7 @@ function TxForm({ initial }: { initial?: Tx }) {
   const editing = !!initial
   const { on: feat } = useFeatures()
   const businesses = useBusinesses() ?? []
+  const saleKey = businesses.map((b) => b.saleCat).join('|')
   const incomeCats = useCategories('income')
   const expenseCats = useCategories('expense')
   // Lo que más usas va primero y viene elegido: en la mayoría de los casos basta con el monto y Guardar
@@ -71,7 +72,7 @@ function TxForm({ initial }: { initial?: Tx }) {
     return { byCat, lastAccount, lastCardId: lastExpense?.cardId }
   }, [allTxs])
   const cats = (t: TxType) => {
-    const list = t === 'sale' ? businesses.map((b) => b.saleCat) : t === 'income' ? incomeCats : [...expenseCats, ...(feat.business ? businesses.map((b) => b.costCat) : [])]
+    const list = t === 'sale' ? businesses.map((b) => b.saleCat) : t === 'income' ? [...incomeCats, ...(feat.business ? businesses.map((b) => b.saleCat).filter((c) => !incomeCats.includes(c)) : [])] : [...expenseCats, ...(feat.business ? businesses.map((b) => b.costCat) : [])]
     return initial ? list : [...list].sort((a, z) => (usage.byCat.get(`${t}:${z}`) ?? 0) - (usage.byCat.get(`${t}:${a}`) ?? 0))
   }
 
@@ -265,8 +266,10 @@ function TxForm({ initial }: { initial?: Tx }) {
     }
     const itemList = Object.entries(items).map(([productId, qty]) => ({ productId: Number(productId), qty }))
     const keepPhoto = !!photo || (!!initial?.hasPhoto && !photoRemoved)
+    // Un ingreso con la categoría de un negocio es una venta de ese negocio
+    const saveType: TxType = type === 'income' && saleKey.split('|').includes(cat) ? 'sale' : type
     const data = {
-      type,
+      type: saveType,
       amount,
       category: cat,
       accountId: card ? 0 : account!.id,
@@ -303,7 +306,7 @@ function TxForm({ initial }: { initial?: Tx }) {
       setNotice('No se pudo guardar. Intenta de nuevo.')
       setSaving(false)
     }
-  }, [feat.goals, canSave, account, card, place, useGeo, items, photo, initial, photoRemoved, type, amount, cat, note, tags, merchant, dayIso, mood])
+  }, [feat.goals, canSave, account, card, place, useGeo, items, photo, initial, photoRemoved, type, amount, cat, note, tags, merchant, dayIso, mood, saleKey])
 
   // Teclado físico (útil en computador): dígitos, borrar y Enter
   useEffect(() => {

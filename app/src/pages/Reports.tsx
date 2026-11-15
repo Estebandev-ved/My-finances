@@ -67,7 +67,7 @@ export function ReportsPage() {
     const days = Array.from({ length: new Date(end.getTime() - 1).getDate() }, (_, i) => ({ d: i + 1, v: 0 }))
     for (const t of cur) if (t.type === 'expense') days[new Date(t.date).getDate() - 1].v += t.amount
     const biz = businesses.map((b) => {
-      const sales = sum(cur.filter((t) => t.type === 'sale' && t.category === b.saleCat))
+      const sales = sum(cur.filter((t) => (t.type === 'sale' || t.type === 'income') && t.category === b.saleCat))
       const costs = sum(cur.filter((t) => t.type === 'expense' && t.category === b.costCat))
       return { b, sales, costs, profit: sales - costs }
     })

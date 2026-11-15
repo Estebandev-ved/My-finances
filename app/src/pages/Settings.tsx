@@ -22,6 +22,7 @@ import { formatCop } from '../lib/format'
 import { FEATURES, PRESETS, setFeatures, toggleFeature, useFeatures } from '../lib/features'
 import { geoPref, setGeoPref } from '../lib/geo'
 import { fxAgo, refreshRate, setFxAuto, useFx } from '../lib/rates'
+import { isHidden, setHidden } from '../lib/marketToday'
 import { useSession } from '../lib/session'
 
 const STAT_LABELS: Record<string, string> = {
@@ -96,6 +97,7 @@ export function Settings() {
   const [conflict, setConflict] = useState(() => hasConflictCopy(session.uid))
   const fileRef = useRef<HTMLInputElement>(null)
   const fx = useFx()
+  const [marketHidden, setMarketHidden] = useState(isHidden)
   const { on: feat } = useFeatures()
   const [geo, setGeo] = useState(geoPref)
 
@@ -132,17 +134,6 @@ export function Settings() {
     }
   }
 
-  const toggleShare = async () => {
-    const next = !session.share
-    try {
-      setHabitConsent(next)
-      setHabit(next)
-      await session.setShare(next)
-      setMessage({ ok: true, text: next ? 'Listo: ahora sumas tus cifras al grupo. ¡Gracias por la mano!' : 'Listo: ya no se suman tus cifras al grupo.' })
-    } catch {
-      setMessage({ ok: false, text: 'No se pudo cambiar. Revisa tu conexión.' })
-    }
-  }
 
   return (
     <div className="space-y-4">
@@ -214,13 +205,7 @@ export function Settings() {
         <h2 className="flex items-center gap-2 font-display text-base font-bold">
           <Eye size={16} className="text-brand-soft" /> Privacidad
         </h2>
-        <p className="text-xs text-muted">Tus movimientos, préstamos y notas son solo tuyos. Si quieres, puedes sumar unas cifras resumen (tu ahorro, tus metas y qué tanto usas la app) a las estadísticas del grupo. Hacia afuera salen siempre anónimas y juntas, nunca con tu nombre.</p>
-        <button role="switch" aria-checked={session.share} onClick={() => void toggleShare()} className="flex w-full items-center justify-between rounded-2xl bg-elevated px-4 py-3 text-sm font-semibold">
-          Sumar mis cifras al grupo
-          <span className={`flex h-6 w-11 items-center rounded-full p-0.5 transition-colors ${session.share ? 'bg-income' : 'bg-line'}`}>
-            <span className={`size-5 rounded-full bg-white transition-transform ${session.share ? 'translate-x-5' : ''}`} />
-          </span>
-        </button>
+        <p className="text-xs text-muted">Tus movimientos, préstamos y notas son solo tuyos. Al aceptar los términos sumas unas cifras resumen (tu ahorro, tus metas y qué tanto usas la app) a las estadísticas del grupo: es lo que nos permite darte mejores consejos. Hacia afuera salen siempre anónimas y juntas, nunca con tu nombre. Si quieres retirar tu permiso, elimina tu cuenta (abajo).</p>
         {session.share && !habit && (
           <div className="rounded-2xl border border-brand/30 bg-brand/10 p-3">
             <p className="text-xs leading-snug text-ink/90">Novedad: ahora también puedes sumar tu <b>nivel, tu racha, tu ocupación</b> (la de tu avatar) <b>y cuánto tiempo y a qué horas usas la app</b> para ver si la app crea hábitos. Hacia afuera es siempre anónimo y junto con los demás.</p>
@@ -302,7 +287,7 @@ export function Settings() {
             <span className={`size-5 rounded-full bg-white transition-transform ${session.emailReminders ? 'translate-x-5' : ''}`} />
           </span>
         </button>
-        <p className="text-[11px] text-muted">Los correos salen cuando el administrador tenga activo el servicio de envío; mientras tanto verás tus pendientes en la campana de Inicio.</p>
+        <p className="text-[11px] text-muted">Los correos salen cuando tengamos activo el servicio de envío; mientras tanto verás tus pendientes en la campana de Inicio.</p>
       </section>
 
       <section className="space-y-2 rounded-2xl border border-line bg-surface p-4">
@@ -330,13 +315,27 @@ export function Settings() {
         <button onClick={() => void refreshRate(true)} disabled={fx.busy} className="flex w-full items-center justify-center gap-2 rounded-2xl bg-elevated py-2.5 text-sm font-semibold disabled:opacity-50">
           <RefreshCw size={15} className={fx.busy ? 'animate-spin' : ''} /> Actualizar ahora
         </button>
+        <button
+          role="switch"
+          aria-checked={!marketHidden}
+          onClick={() => {
+            setHidden(!marketHidden)
+            setMarketHidden(!marketHidden)
+          }}
+          className="flex w-full items-center justify-between rounded-2xl bg-elevated px-4 py-3 text-sm font-semibold"
+        >
+          Mostrar "Dólar hoy" en el Inicio
+          <span className={`flex h-6 w-11 items-center rounded-full p-0.5 transition-colors ${!marketHidden ? 'bg-income' : 'bg-line'}`}>
+            <span className={`size-5 rounded-full bg-white transition-transform ${!marketHidden ? 'translate-x-5' : ''}`} />
+          </span>
+        </button>
       </section>
 
       <section className="space-y-2 rounded-2xl border border-line bg-surface p-4">
         <h2 className="flex items-center gap-2 font-display text-base font-bold">
           <MapPin size={16} className="text-brand-soft" /> Lugar de tus compras
         </h2>
-        <p className="text-xs text-muted">Si lo activas, cada movimiento nuevo guarda dónde lo hiciste (el teléfono te pedirá permiso). El lugar solo lo ves tú: nunca va al admin. Lo puedes apagar en cada movimiento.</p>
+        <p className="text-xs text-muted">Si lo activas, cada movimiento nuevo guarda dónde lo hiciste (el teléfono te pedirá permiso). El lugar solo lo ves tú: nunca nos llega. Lo puedes apagar en cada movimiento.</p>
         <button
           role="switch"
           aria-checked={geo}

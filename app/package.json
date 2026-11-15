@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "test": "vitest run",
-    "test:emulator": "npx firebase-tools emulators:exec --only firestore --project myfinance-gr23 \"vitest run backupStore widgetState worldViews reviews appErrors released polls\"",
+    "test:emulator": "npx firebase-tools emulators:exec --only firestore --project myfinance-gr23 \"vitest run backupStore widgetState worldViews reviews appErrors released polls admins marketNews\"",
     "preview": "vite preview"
   },
   "dependencies": {

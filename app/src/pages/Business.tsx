@@ -52,7 +52,8 @@ export function BusinessPage() {
     const from = periodStart(period, now)
 
     const stats = businesses.map((b) => {
-      const sales = transactions.filter((t) => t.type === 'sale' && t.category === b.saleCat)
+      // También cuentan los ingresos anotados con la categoría del negocio
+      const sales = transactions.filter((t) => (t.type === 'sale' || t.type === 'income') && t.category === b.saleCat)
       const costs = transactions.filter((t) => t.type === 'expense' && t.category === b.costCat)
       const salesIn = sum(sales.filter((t) => t.date >= from))
       const costsIn = sum(costs.filter((t) => t.date >= from))

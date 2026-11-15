@@ -93,7 +93,7 @@ function SurveySheet({ onClose, onSent }: { onClose: () => void; onSent: () => v
       <button onClick={() => void send()} disabled={!changed || !useful || busy} className="mt-4 w-full rounded-2xl bg-brand py-3 font-display font-bold text-white disabled:bg-elevated disabled:text-muted">
         {busy ? 'Enviando…' : 'Enviar'}
       </button>
-      <p className="mt-2 text-xs text-muted">Solo la ve el admin del grupo. Gracias por ayudarnos a construir esto.</p>
+      <p className="mt-2 text-xs text-muted">Solo la vemos nosotros. Gracias por ayudarnos a construir esto.</p>
     </Sheet>
   )
 }

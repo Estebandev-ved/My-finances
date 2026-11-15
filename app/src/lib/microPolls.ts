@@ -19,7 +19,7 @@ export interface Poll {
   question: string
   options: PollOption[]
   /** Solo se pregunta si la persona está en esta situación */
-  needs?: 'debts' | 'path'
+  needs?: 'debts' | 'path' | 'market'
 }
 
 const YMN: PollOption[] = [
@@ -38,6 +38,7 @@ export const POLLS: Poll[] = [
   { id: 'path', question: '¿Te sirve la ruta de cada día?', options: YMN, needs: 'path' },
   { id: 'debts', question: '¿Te sirve saber cuánto apartar para tus deudas?', options: YMN, needs: 'debts' },
   { id: 'emails', question: '¿Te gustan los correos con gráficos que te mandamos?', options: YMN },
+  { id: 'market', question: '¿Te sirve ver el dólar y las ideas de "Mercado hoy" en el Inicio?', options: YMN, needs: 'market' },
 ]
 
 export interface PollState {
@@ -56,6 +57,8 @@ export interface PollContext {
   firstTxAt: number | null
   hasDebts: boolean
   pathDays: number
+  /** Veces que abrió la tarjeta "Mercado hoy" (solo se le pregunta a quien la usó) */
+  marketOpens?: number
 }
 
 export const EMPTY_STATE: PollState = { answered: [], snoozed: {}, last: 0 }
@@ -79,6 +82,7 @@ export function nextPoll(state: PollState, ctx: PollContext): Poll | null {
       if (s && (s.times >= MAX_SNOOZES || ctx.now - s.at < SNOOZE_FOR)) return false
       if (p.needs === 'debts' && !ctx.hasDebts) return false
       if (p.needs === 'path' && ctx.pathDays < 2) return false
+      if (p.needs === 'market' && (ctx.marketOpens ?? 0) < 2) return false
       return true
     }) ?? null
   )

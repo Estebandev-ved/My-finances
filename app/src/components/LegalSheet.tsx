@@ -6,14 +6,14 @@ type Tab = 'privacidad' | 'terminos'
 const PRIVACY: { h: string; p: string[] }[] = [
   {
     h: 'Quién soy',
-    p: ['Myfinance es una app en piloto, armada entre amigos. Quien la administra es el responsable de tus datos. Si tienes una duda o quieres ejercer un derecho, escríbenos desde Más → Ayuda → "Reportar un problema" y te respondemos ahí mismo.'],
+    p: ['Myfinance es una app en piloto. Nosotros, el equipo de Myfinance, somos los responsables de tus datos. Si tienes una duda o quieres ejercer un derecho, escríbenos desde Más → Ayuda → "Reportar un problema".'],
   },
   {
     h: 'Qué datos tenemos',
     p: [
       'En tu teléfono: tus movimientos, cuentas, metas, préstamos, notas y lugares. Eso vive en tu dispositivo.',
-      'En la nube, un respaldo privado que solo tú puedes leer (ni el administrador lo ve), tu nombre y tu correo.',
-      'Solo si aceptas sumarte al grupo: unas cifras resumen (tu ahorro del mes, el avance de tus metas, tu nivel, tu racha, la ocupación de tu avatar y cuánto tiempo y a qué horas usas la app). Puedes ver el detalle exacto en Ajustes → "Ver exactamente qué comparto".',
+      'En la nube, un respaldo privado que solo tú puedes leer (ni nosotros lo vemos), tu nombre y tu correo.',
+      'Al aceptar los términos, unas cifras resumen (tu ahorro del mes, el avance de tus metas, tu nivel, tu racha, la ocupación de tu avatar y cuánto tiempo y a qué horas usas la app). Puedes ver el detalle exacto en Ajustes → "Ver exactamente qué comparto".',
     ],
   },
   {
@@ -23,14 +23,14 @@ const PRIVACY: { h: string; p: string[] }[] = [
       'Para saber, con cifras del grupo, si la app ayuda a ahorrar y a mejorar los hábitos.',
       'Hacia afuera (por ejemplo, con aliados que apoyen la educación financiera) solo salen estadísticas anónimas y juntas de al menos 5 personas. Nunca tu nombre, tu correo ni tus movimientos. No vendemos tus datos.',
       'Si dejas una reseña, solo la leemos nosotros. Aparece en la web pública únicamente si tú marcas la casilla de permiso, con el nombre que escribas; la revisamos y la podemos quitar si hace falta. La puedes borrar cuando quieras en Más → Mi reseña.',
-      'Las preguntas rápidas de un toque que contestas dentro de la app se guardan con tu cuenta, solo las ve el administrador y contestarlas es opcional. En la web solo mostramos resultados sumados de al menos 5 personas, nunca tus respuestas.',
+      'Las preguntas rápidas de un toque que contestas dentro de la app se guardan con tu cuenta, solo las vemos nosotros y contestarlas es opcional. En la web solo mostramos resultados sumados de al menos 5 personas, nunca tus respuestas.',
     ],
   },
   {
     h: 'Tus derechos',
     p: [
       'Puedes conocer, corregir y borrar tus datos, y retirar tu permiso cuando quieras (Ley 1581 de 2012 de Colombia).',
-      'En Ajustes puedes dejar de compartir cifras, apagar los correos, descargar un archivo con todos tus datos, borrar tu respaldo en la nube o eliminar tu cuenta completa.',
+      'En Ajustes puedes apagar los correos, descargar un archivo con todos tus datos, borrar tu respaldo en la nube o eliminar tu cuenta completa. Como las cifras resumen son la base para darte consejos a tu medida, retirar ese permiso equivale a dejar de usar la app (se borra tu cuenta y lo compartido).',
     ],
   },
   {
@@ -47,6 +47,10 @@ const TERMS: { h: string; p: string[] }[] = [
   {
     h: 'Qué es Myfinance',
     p: ['Una herramienta para organizar tu plata y aprender de finanzas personales. Los consejos del Coach son educativos: no son asesoría de inversión, legal ni tributaria.'],
+  },
+  {
+    h: 'Aceptar para usar la app',
+    p: ['Para usar Myfinance debes aceptar estos términos y la política de privacidad. La app existe para darte mejores consejos a partir de tus datos y para medir si de verdad ayuda a ahorrar, así que aceptar incluye sumar tus cifras resumen al grupo (nunca cada gasto, nota ni lugar). Si no aceptas, no podrás usarla. Si luego quieres retirar tu permiso, eliminas tu cuenta desde Ajustes.'],
   },
   {
     h: 'Tu cuenta',
@@ -98,7 +102,7 @@ export function LegalSheet({ onClose, start = 'privacidad' }: { onClose: () => v
           </section>
         ))}
       </div>
-      <p className="mt-4 text-xs text-muted">Versión de octubre de 2026.</p>
+      <p className="mt-4 text-xs text-muted">Versión de noviembre de 2026.</p>
     </Sheet>
   )
 }

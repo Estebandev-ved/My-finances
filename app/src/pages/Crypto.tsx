@@ -118,7 +118,7 @@ export function CryptoPage() {
           <section className="rise t-bar t-bar-tip space-y-2 p-4" style={{ animationDelay: '60ms' }}>
             <h2 className="h-mark font-display text-base font-bold">Comparar con mi cuenta</h2>
             {cryptoAccounts.length === 0 ? (
-              <p className="text-sm text-muted">Cuando tengas una cuenta de cripto en Myfinance, puedes vincularla para comparar. Yo nunca cambio su saldo por mi cuenta.</p>
+              <p className="text-sm text-muted">Cuando tengas una cuenta de cripto en Myfinance, puedes vincularla para comparar. Nosotros nunca cambiamos su saldo por nuestra cuenta.</p>
             ) : (
               <>
                 <select

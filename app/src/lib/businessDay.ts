@@ -22,7 +22,7 @@ export function salesReminders(businesses: Business[], txs: Tx[], now: number): 
     const v = viewOf(b)
     const mine = txs.filter((t) => t.category === v.saleCat || t.category === v.costCat)
     const active = mine.some((t) => t.date >= now - 7 * DAY)
-    const soldToday = mine.some((t) => t.type === 'sale' && t.date >= startToday)
+    const soldToday = mine.some((t) => (t.type === 'sale' || t.type === 'income') && t.category === v.saleCat && t.date >= startToday)
     if (active && !soldToday) {
       out.push({ id: `sales-${b.id}`, kind: 'sales', level: 'info', title: `¿Cuánto vendiste hoy en ${v.label}?`, detail: 'Anota el total del día en un toque', to: '/negocios' })
     }

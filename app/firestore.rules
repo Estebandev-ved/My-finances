@@ -16,10 +16,30 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
-    function isAdmin() {
+    // El dueño: único que puede nombrar o quitar a otros administradores
+    function isOwnerAdmin() {
       return signedIn()
         && request.auth.token.email_verified == true
         && request.auth.token.email == 'grubiano23@gmail.com';
+    }
+
+    // Admin = el dueño, o alguien a quien el dueño le dio acceso (documento admins/{correo en minúsculas})
+    function isAdmin() {
+      return isOwnerAdmin()
+        || (signedIn()
+          && request.auth.token.email_verified == true
+          && exists(/databases/$(database)/documents/admins/$(request.auth.token.email.lower())));
+    }
+
+    // ── Administradores adicionales: solo el dueño los gestiona; cada uno puede ver su propio permiso
+    match /admins/{email} {
+      allow get: if isOwnerAdmin()
+        || (signedIn() && request.auth.token.email_verified == true && request.auth.token.email.lower() == email);
+      allow list, delete: if isOwnerAdmin();
+      allow create, update: if isOwnerAdmin()
+        && email == email.lower()
+        && request.resource.data.keys().hasOnly(['email', 'addedBy', 'addedAt'])
+        && request.resource.data.email == email;
     }
 
     function isMember() {
@@ -269,6 +289,21 @@ service cloud.firestore {
         && request.resource.data.value in ['yes', 'mid', 'no']
         && request.resource.data.at == request.time;
       allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    // ── Titulares de "Mercado hoy": los escribe el equipo (admin) a mano; los miembros solo leen.
+    match /marketNews/{id} {
+      allow read: if okUser();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['title', 'summary', 'url', 'source', 'lesson', 'at'])
+        && request.resource.data.title is string && request.resource.data.title.size() >= 1 && request.resource.data.title.size() <= 120
+        && request.resource.data.summary is string && request.resource.data.summary.size() >= 1 && request.resource.data.summary.size() <= 400
+        && request.resource.data.url is string && request.resource.data.url.size() <= 300
+        && (request.resource.data.url == '' || request.resource.data.url.matches('https://.*'))
+        && request.resource.data.source is string && request.resource.data.source.size() <= 40
+        && request.resource.data.lesson is string && request.resource.data.lesson.size() <= 40
+        && request.resource.data.at is number;
+      allow delete: if isAdmin();
     }
 
     // ── Resultados de las preguntas, ya sumados (los publica el servicio de correos con mínimo de respuestas):

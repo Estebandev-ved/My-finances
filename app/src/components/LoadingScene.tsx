@@ -36,15 +36,15 @@ export function LoadingScene({ kind = 'sync', label, compact = false }: { kind?:
           <Cutout name={who} mood={kind === 'think' ? 'thinking' : 'neutral'} className={compact ? 'w-24' : 'w-40'} />
         </div>
         {kind === 'think' && (
-          <span className="absolute -right-4 top-0 flex gap-1 rounded-full border-[3px] border-[#0B0B0D] bg-[#F7EEDA] px-2.5 py-2 shadow-[2px_2px_0_#0B0B0D]" aria-hidden="true">
+          <span className="absolute -right-4 top-0 flex gap-1 rounded-full border border-line bg-surface px-2.5 py-2 shadow-md" aria-hidden="true">
             {[0, 1, 2].map((i) => (
-              <span key={i} className="dot size-1.5 rounded-full bg-[#0B0B0D]" style={{ animationDelay: `${i * 0.18}s` }} />
+              <span key={i} className="dot size-1.5 rounded-full bg-brand" style={{ animationDelay: `${i * 0.18}s` }} />
             ))}
           </span>
         )}
       </div>
 
-      <div className="mt-4 h-3.5 w-48 overflow-hidden rounded-full border-[3px] border-[#0B0B0D] bg-elevated shadow-[2px_2px_0_#0B0B0D]" aria-hidden="true">
+      <div className="mt-4 h-3.5 w-48 overflow-hidden rounded-full border border-line bg-elevated" aria-hidden="true">
         <div className="sc-stripes h-full w-full rounded-full opacity-90" />
       </div>
       <p className="mt-3 font-display text-base font-bold">{label ?? base}</p>

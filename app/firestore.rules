@@ -320,6 +320,23 @@ service cloud.firestore {
       allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seatGiven', 'givenAt']);
     }
 
+    // ── Sello de por vida (correo de agradecimiento): lo crea SOLO el servicio de envío (Admin SDK) para quien lleva racha.
+    // La persona ve el suyo y puede reclamarlo una vez, y solo si trae el código que viajó en su correo (giftTokens, que
+    // ningún cliente puede leer). Así el regalo solo se abre desde el correo.
+    match /gifts/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow update: if isOwner(uid) && okUser()
+        && resource.data.status == 'sent'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'claimedAt', 'proof'])
+        && request.resource.data.status == 'claimed'
+        && request.resource.data.claimedAt == request.time
+        && request.resource.data.proof is string
+        && request.resource.data.proof == get(/databases/$(database)/documents/giftTokens/$(uid)).data.token;
+    }
+    match /giftTokens/{uid} {
+      allow read, write: if false;
+    }
+
     // ── Errores de la app (sin datos personales): los miembros avisan, solo el admin los lee y los borra
     match /appErrors/{id} {
       allow read, delete: if isAdmin();

@@ -1,7 +1,7 @@
 /**
- * Tití, la mascota de Myfinance (mono tití cabeciblanco de Colombia). Dibujado en SVG plano y redondeado, con la paleta
- * de la app. Cada ánimo sirve para un momento real (ver docs/estilo-titi.md). Parpadea, mueve la cola y respira; todo
- * se apaga con "reducir movimiento".
+ * Tití, la mascota de Myfinance (mono tití cabeciblanco de Colombia). Dibujado en SVG plano con mucha personalidad
+ * (cabeza grande, ojos enormes con brillo, cresta con mechones, bufanda maíz y cejas que actúan). Cada ánimo sirve
+ * para un momento real (ver docs/estilo-titi.md). Parpadea, mueve la cola y respira; todo se apaga con "reducir movimiento".
  */
 export type TitiMood = 'neutral' | 'happy' | 'worried' | 'celebrate' | 'thinking' | 'sleeping' | 'surprised'
 
@@ -15,111 +15,123 @@ export const TITI_MOODS: { id: TitiMood; label: string; use: string }[] = [
   { id: 'surprised', label: 'Sorprendido', use: 'Errores, sin conexión, cosas nuevas' },
 ]
 
-const INK = '#16201f'
-const FUR = '#7A5B4A'
-const SKIN = '#EBCDAA'
-const CREAM = '#F6F1E7'
-const GOLD = '#E3B341'
-const BLUSH = '#F28B7A'
+const INK = '#1a1b2e'
+const FUR = '#8A6450'
+const FUR_D = '#664636'
+const SKIN = '#F0D2AC'
+const CREAM = '#FFF8EA'
+const GOLD = '#F5B82E'
+const GOLD_D = '#C88F0F'
+const BLUSH = '#FF8F73'
+const MOUTH = '#5B2A2A'
 
 const CONFETTI: [number, number, string][] = [
-  [30, 40, GOLD],
-  [168, 36, '#5FD3A5'],
-  [20, 78, BLUSH],
-  [178, 72, GOLD],
-  [46, 20, '#5FD3A5'],
-  [150, 18, BLUSH],
+  [26, 44, GOLD],
+  [168, 38, '#7FDC9A'],
+  [16, 90, BLUSH],
+  [178, 80, GOLD],
+  [44, 16, '#A9B4FF'],
+  [150, 14, BLUSH],
 ]
 
-function Eyes({ mood, y }: { mood: TitiMood; y: number }) {
-  const xs = [83, 117]
-  if (mood === 'happy' || mood === 'celebrate')
+const EX = [80, 120]
+const EY = 100
+
+function Eyes({ mood }: { mood: TitiMood }) {
+  if (mood === 'celebrate')
     return (
       <>
-        {xs.map((x) => (
-          <path key={x} d={`M${x - 7} ${y + 3} Q${x} ${y - 8} ${x + 7} ${y + 3}`} fill="none" stroke={INK} strokeWidth="4" strokeLinecap="round" />
+        {EX.map((x) => (
+          <path key={x} d={`M${x - 11} ${EY + 5} Q${x} ${EY - 11} ${x + 11} ${EY + 5}`} fill="none" stroke={INK} strokeWidth="5.5" strokeLinecap="round" />
         ))}
       </>
     )
   if (mood === 'sleeping')
     return (
       <>
-        {xs.map((x) => (
-          <path key={x} d={`M${x - 7} ${y} Q${x} ${y + 8} ${x + 7} ${y}`} fill="none" stroke={INK} strokeWidth="4" strokeLinecap="round" />
+        {EX.map((x) => (
+          <path key={x} d={`M${x - 10} ${EY} Q${x} ${EY + 9} ${x + 10} ${EY}`} fill="none" stroke={INK} strokeWidth="5" strokeLinecap="round" />
         ))}
       </>
     )
-  if (mood === 'surprised')
-    return (
-      <g className="titi-eyes">
-        {xs.map((x) => (
-          <g key={x}>
-            <circle cx={x} cy={y} r="9" fill="#fff" stroke={INK} strokeWidth="3" />
-            <circle cx={x} cy={y} r="4" fill={INK} />
-          </g>
-        ))}
-      </g>
-    )
-  const shift = mood === 'thinking' ? { dx: 2.5, dy: -2.5 } : { dx: 0, dy: 0 }
+  const big = mood === 'surprised'
+  const look = mood === 'thinking' ? { x: 4, y: -5 } : mood === 'worried' ? { x: 0, y: 4 } : { x: 0, y: 0 }
+  const pr = big ? 4.5 : 8.5
   return (
     <g className="titi-eyes">
-      {xs.map((x) => (
+      {EX.map((x) => (
         <g key={x}>
-          <circle cx={x + shift.dx} cy={y + shift.dy} r="6" fill={INK} />
-          <circle cx={x + shift.dx + 2} cy={y + shift.dy - 2} r="2" fill="#fff" />
+          <ellipse cx={x} cy={EY} rx={big ? 14.5 : 13} ry={big ? 17 : 15} fill="#fff" stroke={INK} strokeWidth="3" />
+          <circle cx={x + look.x} cy={EY + look.y + (big ? 0 : 2)} r={pr} fill={INK} />
+          {!big && <circle cx={x + look.x + 3} cy={EY + look.y - 2} r="3" fill="#fff" />}
+          {!big && <circle cx={x + look.x - 3} cy={EY + look.y + 6} r="1.5" fill="#fff" />}
         </g>
       ))}
     </g>
   )
 }
 
-function Brows({ mood, y }: { mood: TitiMood; y: number }) {
+function Brows({ mood }: { mood: TitiMood }) {
+  const b = { fill: 'none', stroke: INK, strokeWidth: 5.5, strokeLinecap: 'round' as const }
   if (mood === 'worried')
     return (
       <>
-        <path d={`M72 ${y - 11} L90 ${y - 16}`} stroke={INK} strokeWidth="3.5" strokeLinecap="round" />
-        <path d={`M128 ${y - 11} L110 ${y - 16}`} stroke={INK} strokeWidth="3.5" strokeLinecap="round" />
+        <path d="M65 84 L92 72" {...b} />
+        <path d="M135 84 L108 72" {...b} />
       </>
     )
   if (mood === 'thinking')
     return (
       <>
-        <path d={`M73 ${y - 14} L91 ${y - 13}`} stroke={INK} strokeWidth="3.5" strokeLinecap="round" />
-        <path d={`M109 ${y - 12} L127 ${y - 16}`} stroke={INK} strokeWidth="3.5" strokeLinecap="round" />
+        <path d="M68 78 L92 80" {...b} />
+        <path d="M108 70 Q121 62 134 71" {...b} />
       </>
     )
   if (mood === 'surprised')
     return (
       <>
-        <path d={`M72 ${y - 17} Q83 ${y - 24} 94 ${y - 17}`} fill="none" stroke={INK} strokeWidth="3.5" strokeLinecap="round" />
-        <path d={`M106 ${y - 17} Q117 ${y - 24} 128 ${y - 17}`} fill="none" stroke={INK} strokeWidth="3.5" strokeLinecap="round" />
+        <path d="M66 74 Q80 62 94 72" {...b} />
+        <path d="M106 72 Q120 62 134 74" {...b} />
+      </>
+    )
+  if (mood === 'happy')
+    return (
+      <>
+        <path d="M67 78 Q80 70 93 77" {...b} />
+        <path d="M107 77 Q120 70 133 78" {...b} />
       </>
     )
   return null
 }
 
 function Mouth({ mood }: { mood: TitiMood }) {
-  const stroke = { fill: 'none', stroke: INK, strokeWidth: 3.5, strokeLinecap: 'round' as const }
+  const line = { fill: 'none', stroke: INK, strokeWidth: 4.5, strokeLinecap: 'round' as const }
+  const tongue = (y: number) => <path d={`M91 ${y} Q100 ${y - 7} 109 ${y} Q100 ${y + 9} 91 ${y} Z`} fill={BLUSH} />
   switch (mood) {
     case 'happy':
-      return <path d="M88 104 Q100 122 112 104 Z" fill="#5B2A2A" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
+      return (
+        <>
+          <path d="M84 118 Q100 144 116 118 Z" fill={MOUTH} stroke={INK} strokeWidth="3.5" strokeLinejoin="round" />
+          {tongue(131)}
+        </>
+      )
     case 'celebrate':
       return (
         <>
-          <path d="M84 102 Q100 128 116 102 Z" fill="#5B2A2A" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
-          <path d="M92 114 Q100 120 108 114" fill="none" stroke={BLUSH} strokeWidth="4" strokeLinecap="round" />
+          <path d="M79 116 Q100 152 121 116 Z" fill={MOUTH} stroke={INK} strokeWidth="3.5" strokeLinejoin="round" />
+          {tongue(135)}
         </>
       )
     case 'worried':
-      return <path d="M91 112 Q100 103 109 112" {...stroke} />
+      return <path d="M89 130 Q100 118 111 130" {...line} />
     case 'thinking':
-      return <path d="M92 108 Q100 107 108 110" {...stroke} />
+      return <path d="M91 126 Q101 122 111 127" {...line} />
     case 'sleeping':
-      return <path d="M94 107 Q100 112 106 107" {...stroke} />
+      return <path d="M93 122 Q100 128 107 122" {...line} />
     case 'surprised':
-      return <ellipse cx="100" cy="110" rx="6" ry="8" fill="#5B2A2A" stroke={INK} strokeWidth="3" />
+      return <ellipse cx="100" cy="127" rx="7.5" ry="10" fill={MOUTH} stroke={INK} strokeWidth="3.5" />
     default:
-      return <path d="M90 106 Q100 115 110 106" {...stroke} />
+      return <path d="M86 120 Q100 135 114 120" {...line} />
   }
 }
 
@@ -128,73 +140,107 @@ function Mouth({ mood }: { mood: TitiMood }) {
  * `face`: solo la cabeza, para fotos de perfil redondas.
  */
 export function Titi({ mood = 'neutral', size = 120, animate = true, face = false, className = '', label }: { mood?: TitiMood; size?: number | string; animate?: boolean; face?: boolean; className?: string; label?: string }) {
-  const eyeY = 88
   const cheers = mood === 'celebrate'
   const think = mood === 'thinking'
   const blush = mood === 'happy' || cheers
   const dims = size === 'auto' ? { className: `h-auto ${className}` } : { width: size, height: size, className }
   return (
-    <svg {...dims} viewBox={face ? '44 26 112 112' : '0 0 200 200'} role="img" aria-label={label ?? `Tití, ${TITI_MOODS.find((m) => m.id === mood)?.label.toLowerCase()}`}>
-      <ellipse cx="100" cy="190" rx="54" ry="7" fill="#000" opacity=".12" />
-      {cheers && CONFETTI.map(([x, y, c]) => <rect key={`${x}-${y}`} x={x} y={y} width="8" height="8" rx="2" fill={c} transform={`rotate(${(x + y) % 70} ${x + 4} ${y + 4})`} />)}
+    <svg {...dims} viewBox={face ? '30 14 140 140' : '0 0 200 200'} role="img" aria-label={label ?? `Tití, ${TITI_MOODS.find((m) => m.id === mood)?.label.toLowerCase()}`}>
+      <ellipse cx="100" cy="196" rx="56" ry="5" fill="#000" opacity=".14" />
+      {cheers && CONFETTI.map(([x, y, c]) => <rect key={`${x}-${y}`} x={x} y={y} width="9" height="9" rx="2.5" fill={c} transform={`rotate(${(x + y) % 70} ${x + 4} ${y + 4})`} />)}
 
       <g className={animate ? 'titi-tail' : undefined}>
-        <path d="M138 164 Q182 154 172 120 Q168 102 150 108" fill="none" stroke={FUR} strokeWidth="15" strokeLinecap="round" />
+        <path d="M136 178 Q192 172 180 130 Q174 106 150 116" fill="none" stroke={FUR_D} strokeWidth="18" strokeLinecap="round" />
+        <path d="M136 178 Q192 172 180 130 Q174 106 150 116" fill="none" stroke={FUR} strokeWidth="13" strokeLinecap="round" />
       </g>
 
       <g className={animate ? 'titi-body' : undefined}>
-        <ellipse cx="100" cy="152" rx="42" ry="35" fill={FUR} />
-        <ellipse cx="100" cy="158" rx="25" ry="23" fill={SKIN} />
+        {/* pies y cuerpo */}
+        <ellipse cx="72" cy="191" rx="17" ry="8" fill={FUR_D} />
+        <ellipse cx="128" cy="191" rx="17" ry="8" fill={FUR_D} />
+        <ellipse cx="100" cy="170" rx="41" ry="27" fill={FUR_D} />
+        <ellipse cx="100" cy="167" rx="41" ry="26" fill={FUR} />
+        <ellipse cx="100" cy="172" rx="24" ry="18" fill={SKIN} />
 
+        {/* brazos */}
         {cheers ? (
           <>
-            <path d="M64 142 Q36 140 34 108" fill="none" stroke={FUR} strokeWidth="15" strokeLinecap="round" />
-            <path d="M136 142 Q164 140 166 108" fill="none" stroke={FUR} strokeWidth="15" strokeLinecap="round" />
-            <circle cx="34" cy="104" r="10" fill={SKIN} />
-            <circle cx="166" cy="104" r="10" fill={SKIN} />
+            <path d="M66 156 Q40 146 36 112" fill="none" stroke={FUR} strokeWidth="17" strokeLinecap="round" />
+            <path d="M134 156 Q160 146 164 112" fill="none" stroke={FUR} strokeWidth="17" strokeLinecap="round" />
+            <circle cx="36" cy="106" r="11" fill={SKIN} />
+            <circle cx="164" cy="106" r="11" fill={SKIN} />
           </>
         ) : (
           <>
-            <circle cx="66" cy="154" r="10" fill={SKIN} />
-            {!think && <circle cx="134" cy="154" r="10" fill={SKIN} />}
+            <ellipse cx="62" cy="168" rx="12" ry="21" transform="rotate(14 62 168)" fill={FUR} />
+            <circle cx="58" cy="184" r="9" fill={SKIN} />
+            {!think && (
+              <>
+                <ellipse cx="138" cy="168" rx="12" ry="21" transform="rotate(-14 138 168)" fill={FUR} />
+                <circle cx="142" cy="184" r="9" fill={SKIN} />
+              </>
+            )}
           </>
         )}
 
-        <circle cx="55" cy="90" r="12" fill={FUR} />
-        <circle cx="55" cy="90" r="6" fill={SKIN} />
-        <circle cx="145" cy="90" r="12" fill={FUR} />
-        <circle cx="145" cy="90" r="6" fill={SKIN} />
-        <circle cx="100" cy="84" r="46" fill={FUR} />
-        <ellipse cx="100" cy="52" rx="38" ry="19" fill={CREAM} />
-        <circle cx="72" cy="58" r="11" fill={CREAM} />
-        <circle cx="128" cy="58" r="11" fill={CREAM} />
-        <ellipse cx="100" cy="96" rx="31" ry="27" fill={SKIN} />
-        <ellipse cx="100" cy="129" rx="35" ry="8" fill={GOLD} />
+        {/* bufanda maíz */}
+        <ellipse cx="100" cy="156" rx="40" ry="11" fill={GOLD_D} />
+        <ellipse cx="100" cy="153" rx="40" ry="10" fill={GOLD} />
+        <path d="M112 156 L130 158 L126 180 L110 176 Z" fill={GOLD} stroke={GOLD} strokeWidth="3" strokeLinejoin="round" />
+        <path d="M114 166 L128 168" stroke={GOLD_D} strokeWidth="3" strokeLinecap="round" />
 
-        <Eyes mood={mood} y={eyeY} />
-        <Brows mood={mood} y={eyeY} />
+        {/* orejas */}
+        <circle cx="42" cy="98" r="16" fill={FUR_D} />
+        <circle cx="42" cy="97" r="9" fill={SKIN} />
+        <circle cx="158" cy="98" r="16" fill={FUR_D} />
+        <circle cx="158" cy="97" r="9" fill={SKIN} />
+
+        {/* cabeza con borde de sombra */}
+        <circle cx="100" cy="92" r="58" fill={FUR_D} />
+        <circle cx="100" cy="89" r="56" fill={FUR} />
+
+        {/* cresta blanca con mechones */}
+        <path d="M78 44 L84 22 L93 40 L100 17 L107 40 L116 22 L122 44 Z" fill={CREAM} stroke={CREAM} strokeWidth="6" strokeLinejoin="round" />
+        <ellipse cx="100" cy="58" rx="44" ry="23" fill={CREAM} />
+        <circle cx="66" cy="68" r="14" fill={CREAM} />
+        <circle cx="134" cy="68" r="14" fill={CREAM} />
+
+        {/* máscara de la cara */}
+        <ellipse cx="100" cy="106" rx="42" ry="35" fill={SKIN} />
+        <ellipse cx="100" cy="113" rx="6.5" ry="4.5" fill={INK} />
+
+        <Eyes mood={mood} />
+        <Brows mood={mood} />
         <Mouth mood={mood} />
         {blush && (
           <>
-            <ellipse cx="70" cy="102" rx="7" ry="4" fill={BLUSH} opacity=".7" />
-            <ellipse cx="130" cy="102" rx="7" ry="4" fill={BLUSH} opacity=".7" />
+            <ellipse cx="68" cy="118" rx="9" ry="5.5" fill={BLUSH} opacity=".75" />
+            <ellipse cx="132" cy="118" rx="9" ry="5.5" fill={BLUSH} opacity=".75" />
           </>
         )}
 
         {think && (
           <>
-            <path d="M134 156 Q152 138 124 118" fill="none" stroke={FUR} strokeWidth="15" strokeLinecap="round" />
-            <circle cx="122" cy="117" r="9" fill={SKIN} />
+            <path d="M136 160 Q158 150 132 138" fill="none" stroke={FUR} strokeWidth="17" strokeLinecap="round" />
+            <circle cx="130" cy="136" r="10" fill={SKIN} />
           </>
         )}
       </g>
 
+      {mood === 'worried' && <path d="M158 62 Q166 76 158 84 Q150 76 158 62 Z" fill="#7FB8FF" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />}
+      {think && (
+        <g fill="#A9B4FF">
+          <circle cx="156" cy="50" r="3.5" />
+          <circle cx="166" cy="36" r="5" />
+          <circle cx="180" cy="18" r="7" />
+        </g>
+      )}
       {mood === 'sleeping' && (
-        <g fill="#7A8F8A" fontFamily="system-ui, sans-serif" fontWeight="700">
-          <text x="150" y="52" fontSize="24" className={animate ? 'titi-z' : undefined}>
+        <g fill="#A9B4FF" fontFamily="system-ui, sans-serif" fontWeight="800">
+          <text x="152" y="52" fontSize="26" className={animate ? 'titi-z' : undefined}>
             Z
           </text>
-          <text x="168" y="30" fontSize="16" className={animate ? 'titi-z' : undefined} style={{ animationDelay: '.6s' }}>
+          <text x="172" y="28" fontSize="17" className={animate ? 'titi-z' : undefined} style={{ animationDelay: '.6s' }}>
             z
           </text>
         </g>

@@ -8,9 +8,9 @@ const listeners = new Set<() => void>()
 function readPref(): ThemePref {
   try {
     const v = localStorage.getItem(KEY)
-    return v === 'light' || v === 'auto' ? v : 'dark'
+    return v === 'dark' || v === 'auto' ? v : 'light'
   } catch {
-    return 'dark'
+    return 'light'
   }
 }
 
@@ -25,7 +25,7 @@ export function applyTheme() {
   const root = document.documentElement
   root.dataset.theme = t
   root.style.colorScheme = t
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'light' ? '#F6F5F2' : '#0B0B0D')
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'light' ? '#EEF3F9' : '#0B1626')
 }
 
 export function setTheme(next: ThemePref) {

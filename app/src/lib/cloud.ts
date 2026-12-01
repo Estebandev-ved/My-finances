@@ -32,6 +32,8 @@ export interface Profile {
   /** Recibir por correo un resumen de pendientes */
   emailReminders?: boolean
   consentAt?: Timestamp | null
+  /** Última vez que abrió la app (lo escribe pushBackup); se lee ANTES de actualizarlo para el regalo de regreso */
+  lastSeen?: Timestamp | null
 }
 
 const profileRef = (uid: string) => doc(fs, 'users', uid)

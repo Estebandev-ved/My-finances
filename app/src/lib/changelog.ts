@@ -26,6 +26,50 @@ export interface Release {
  */
 export const RELEASES: Release[] = [
   {
+    id: '2026-11-20-banca-clara',
+    date: '2026-11-20',
+    title: 'Myfinance con look más profesional',
+    intro: 'Mismas funciones y mismos personajes, con una cara más clara y seria.',
+    items: [
+      { icon: 'sparkles', title: 'Nuevo estilo azul', body: 'Colores azules, tarjetas limpias con sombra suave y letra más sobria. La app ahora abre en modo claro; si prefieres el oscuro, cámbialo en Ajustes.', to: '/mas/ajustes' },
+      { icon: 'world', title: 'Mundo y escenas renovados', body: 'El cielo de tu mundo, las pantallas de carga y las gráficas siguen la misma paleta, con contornos más finos.', to: '/mas/mundo' },
+    ],
+  },
+  {
+    id: '2026-11-20-regalo-regreso',
+    date: '2026-11-20',
+    title: 'Un regalo por volver',
+    intro: 'Si pasas varios días sin entrar, Tití te espera con monedas.',
+    items: [
+      { icon: 'coins', title: 'Monedas por volver', body: 'Si abres la app después de 7 días o más sin entrar, te aparece un regalo de 50 monedas de Tití en el Inicio. Sirven en el clóset de tu avatar y no valen plata real.', to: '/' },
+    ],
+  },
+  {
+    id: '2026-11-17-mapa-misiones',
+    date: '2026-11-17',
+    title: 'Nueva cara y un Mapa de misiones',
+    intro: 'Tarjetas más suaves, un botón central para anotar gastos y misiones diarias que rotan.',
+    items: [
+      { icon: 'sparkles', title: 'Look más limpio', body: 'Tarjetas suaves, sin bordes gruesos, y una barra inferior nueva con un botón grande en maíz para anotar tu gasto.' },
+      { icon: 'world', title: 'Mapa', body: 'Tu semana es un camino: cada día que completas tus 3 misiones se enciende una parada. Tus metas de plata siguen en Bolsillos.', to: '/mapa' },
+      { icon: 'swords', title: 'Misiones que cambian cada día', body: 'Anota tu día y dos misiones más: duelo relámpago de precios, predecir tu gasto, mirar cómo vas o una lección.', to: '/mapa' },
+      { icon: 'trophy', title: 'Jefe del domingo', body: 'Completa las misiones 5 de los 7 días y reclama monedas de Tití extra. No valen plata real.' },
+    ],
+  },
+  {
+    id: '2026-11-17-imagen-nueva',
+    date: '2026-11-17',
+    title: 'Myfinance estrena imagen y un clóset enorme',
+    intro: 'Nuevos colores, nueva letra, un Tití más expresivo y más de cien cosas para vestir a tu avatar.',
+    items: [
+      { icon: 'sparkles', title: 'Imagen propia', body: 'Papel y tinta: azul noche, azul ultramar y amarillo maíz, con letra nueva en los títulos y un ícono nuevo con la cara de Tití.' },
+      { icon: 'paw', title: 'Personajes con más carácter', body: 'Tití, Granizo, Brownie, Don Prestón y Cerdito Meta tienen un dibujo nuevo, más vivo y expresivo.' },
+      { icon: 'avatar', title: 'Clóset del avatar', body: 'Ropa ancha tipo oversize, gorras, gafas, aretes, relojes, cadenas, peinados y fondos. Pruébate lo que quieras antes de pagar.', to: '/mas/avatar' },
+      { icon: 'trophy', title: 'Lo especial cuesta monedas', body: 'Lo básico es gratis y lo más especial se compra con las monedas de Tití que ganas en la ruta diaria, el baúl y resistiendo antojos. No valen plata real. Hay ediciones limitadas hasta el 6 de enero.' },
+      { icon: 'sparkles', title: 'Marcas de mentiritas', body: 'Prendas y relojes con nombres de chiste y dibujos propios. Son una parodia: no tienen relación con ninguna marca real.' },
+    ],
+  },
+  {
     id: '2026-11-17-ingresos-3-anos',
     date: '2026-11-17',
     title: 'Tus ingresos y tus próximos 3 años',

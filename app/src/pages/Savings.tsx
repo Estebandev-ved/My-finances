@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { AnimatedList } from '../components/AnimatedList'
 import { ArrowLeftRight, HandCoins, Plus } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Area, AreaChart, ResponsiveContainer, XAxis, YAxis } from 'recharts'
@@ -14,7 +15,7 @@ import { useFeatures } from '../lib/features'
 import { DEFAULT_CATEGORIES } from '../lib/categories'
 import { addTx } from '../lib/transactions'
 import { useFx } from '../lib/rates'
-import { useCountUp } from '../lib/useCountUp'
+import { Money } from '../components/Money'
 import { useNow } from '../lib/clock'
 import { offerUndo } from '../lib/undo'
 
@@ -59,7 +60,6 @@ export function Savings() {
   const money = useMemo(() => (accounts && loans && pockets ? summarizeMoney(accounts, pockets, loans) : null), [accounts, loans, pockets])
   const series = useMemo(() => (accounts && loans ? project(accounts, loans, horizon) : []), [accounts, loans, horizon])
   const last = series[series.length - 1]
-  const shown = useCountUp(data?.total ?? 0)
 
   return (
     <div className="space-y-5">
@@ -80,7 +80,7 @@ export function Savings() {
         <>
           <section className="hero-card rise rounded-3xl border border-brand/25 p-5">
             <p className="text-xs font-medium tracking-wider text-muted">TOTAL AHORRADO Y PRESTADO</p>
-            <p className="tabular mt-2 font-display text-[34px] font-bold leading-none tracking-tight">{formatCop(shown)}</p>
+            <p className="tabular mt-2 font-display text-[34px] font-bold leading-none tracking-tight"><Money value={data?.total ?? 0} /></p>
             <div className="mt-4 grid grid-cols-3 gap-2 text-center text-[11px] text-muted">
               <div>
                 En cuentas
@@ -111,6 +111,7 @@ export function Savings() {
                 </button>
               </div>
             </div>
+            <AnimatedList as="div" className="space-y-2">
             {accounts.filter((a) => feat.investing || !isCrypto(a) || a.balance !== 0).map((a) => {
               const Icon = kindIcon(a)
               return (
@@ -136,6 +137,7 @@ export function Savings() {
                 </button>
               )
             })}
+            </AnimatedList>
             <p className="px-1 text-[11px] text-muted">Toca una cuenta para actualizar su saldo, su nombre o su tasa. Los bancos y billeteras no se conectan solos: ajusta el saldo tú.</p>
           </section>
 
@@ -217,13 +219,13 @@ export function Savings() {
                 <AreaChart data={series} margin={{ top: 6, right: 4, left: 4, bottom: 0 }}>
                   <defs>
                     <linearGradient id="proj" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#5cc4b2" stopOpacity={0.55} />
-                      <stop offset="100%" stopColor="#5cc4b2" stopOpacity={0} />
+                      <stop offset="0%" stopColor="var(--color-brand-soft)" stopOpacity={0.55} />
+                      <stop offset="100%" stopColor="var(--color-brand-soft)" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <XAxis dataKey="month" axisLine={false} tickLine={false} interval={horizon === 24 ? 5 : horizon === 12 ? 2 : 0} tickFormatter={(m: number) => (m === 0 ? 'Hoy' : `${m}m`)} tick={{ fill: '#9a9aa5', fontSize: 10 }} />
                   <YAxis hide domain={['dataMin', 'dataMax']} />
-                  <Area type="monotone" dataKey="total" stroke="#5cc4b2" strokeWidth={2} fill="url(#proj)" />
+                  <Area type="monotone" dataKey="total" stroke="var(--color-brand-soft)" strokeWidth={2} fill="url(#proj)" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>

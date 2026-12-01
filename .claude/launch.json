@@ -31,6 +31,21 @@
         "-c-1"
       ],
       "port": 5180
+    },
+    {
+      "name": "correos-preview",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "--yes",
+        "http-server",
+        "correos/preview",
+        "-p",
+        "5181",
+        "-a",
+        "127.0.0.1",
+        "-c-1"
+      ],
+      "port": 5181
     }
   ]
 }

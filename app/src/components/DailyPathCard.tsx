@@ -1,5 +1,5 @@
-import { BarChart3, BookOpen, Check, Moon, PencilLine, type LucideIcon } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
+import { BarChart3, BookOpen, Check, Moon, PencilLine, Target, Zap, type LucideIcon } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { PathCelebration } from './PathCelebration'
 import { todayIso } from '../lib/clock'
@@ -35,17 +35,17 @@ export function DailyPathCard() {
   const saved = useSavedGame()
   const { on } = useFeatures()
   const day = todayIso()
-  const steps = dailyPath({ loggedToday: !!game?.loggedToday, reviewedToday: saved.reviewDay === day, lessons: saved.lessons, todayStart: startOfToday(), hasBudget: on.budget, hasGoals: on.goals })
+  const steps = dailyPath({ loggedToday: !!game?.loggedToday, reviewedToday: saved.reviewDay === day, lessons: saved.lessons, todayStart: startOfToday(), hasBudget: on.budget, hasGoals: on.goals, day, predictedToday: saved.predictDay === day && saved.predictAmount > 0, duelToday: saved.duelDay === day })
   const next = nextStep(steps)
   const doneCount = steps.filter((s) => s.done).length
 
   // Se celebra una sola vez por día: cuando el premio ya se cobró y todavía no se mostró la fiesta
   const [celebratedDay, setCelebratedDay] = useState(() => readCelebrated())
   const celebrate = saved.pathDay === day && celebratedDay !== day
-  const close = useCallback(() => {
+  const close = () => {
     writeCelebrated(day)
     setCelebratedDay(day)
-  }, [day])
+  }
 
   // Al completar los tres pasos se cobra el premio del día (una sola vez)
   useEffect(() => {
@@ -70,9 +70,9 @@ export function DailyPathCard() {
   }
 
   return (
-    <section className="rise t-ink p-4" aria-label="Tus 3 desafíos de hoy">
+    <section className="rise t-ink p-4" aria-label="Tus 3 misiones de hoy">
       <div className="flex items-center justify-between">
-        <h2 className="font-display text-base font-bold">Tus 3 desafíos de hoy</h2>
+        <h2 className="font-display text-base font-bold">Tus 3 misiones de hoy</h2>
         <span className="tabular text-sm font-semibold text-muted">{doneCount} de 3</span>
       </div>
       <div className="mt-2 flex gap-1.5" role="progressbar" aria-valuenow={doneCount} aria-valuemin={0} aria-valuemax={3} aria-label="Desafíos completados">
@@ -116,4 +116,4 @@ export function DailyPathCard() {
   )
 }
 
-const STEP_ICON: Record<PathStepId, LucideIcon> = { log: PencilLine, review: BarChart3, lesson: BookOpen }
+const STEP_ICON: Record<PathStepId, LucideIcon> = { log: PencilLine, review: BarChart3, lesson: BookOpen, predict: Target, duel: Zap }

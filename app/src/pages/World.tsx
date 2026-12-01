@@ -125,8 +125,8 @@ export function WorldPage() {
           <div className="absolute bottom-0.5 left-1/2 -translate-x-1/2">
             <UserAvatar config={cfg} size={52} mood={moodFromScore(coach?.score ?? 60)} level={game.level} animate />
           </div>
-          <span className="absolute right-2 top-2 rounded-full border-2 border-[var(--stroke)] bg-[var(--color-paper)] px-2.5 py-0.5 text-[11px] font-bold text-[#16161a]">Etapa {stage.id} de {STAGES.length}</span>
-          {life.season && <span className="absolute left-2 top-2 rounded-full border-2 border-[var(--stroke)] bg-[var(--color-paper)] px-2.5 py-0.5 text-[11px] font-bold text-[#16161a]">{SEASON_LABEL[life.season]}</span>}
+          <span className="absolute right-2 top-2 rounded-full border border-line bg-surface/90 px-2.5 py-0.5 text-[11px] font-semibold text-ink shadow-sm backdrop-blur">Etapa {stage.id} de {STAGES.length}</span>
+          {life.season && <span className="absolute left-2 top-2 rounded-full border border-line bg-surface/90 px-2.5 py-0.5 text-[11px] font-semibold text-ink shadow-sm backdrop-blur">{SEASON_LABEL[life.season]}</span>}
         </div>
         <div className="p-4">
           <h2 className="font-display text-xl font-bold leading-tight">{stage.name}</h2>
@@ -386,9 +386,9 @@ function GoalBuild() {
             return (
               <g key={i}>
                 <rect x="14" y={y} width="62" height="12" rx="2" fill={built ? 'var(--color-brand)' : 'none'} stroke={built ? 'var(--color-brand-soft)' : 'var(--color-line)'} strokeWidth={built ? 1.5 : 1.5} strokeDasharray={built ? undefined : '4 3'} opacity={current ? 1 : built ? 1 : 0.6} />
-                {built && <rect x="22" y={y + 3} width="8" height="6" rx="1" fill="#e3b341" />}
-                {built && <rect x="40" y={y + 3} width="8" height="6" rx="1" fill="#e3b341" />}
-                {built && <rect x="58" y={y + 3} width="8" height="6" rx="1" fill="#e3b341" />}
+                {built && <rect x="22" y={y + 3} width="8" height="6" rx="1" fill="#f0cf7a" />}
+                {built && <rect x="40" y={y + 3} width="8" height="6" rx="1" fill="#f0cf7a" />}
+                {built && <rect x="58" y={y + 3} width="8" height="6" rx="1" fill="#f0cf7a" />}
               </g>
             )
           })}

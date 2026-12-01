@@ -2,6 +2,7 @@ import type { User } from 'firebase/auth'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useAuth } from '../lib/auth'
 import { refreshPush } from '../lib/push'
+import { noteComeback } from '../lib/comeback'
 import { bootstrapLocalData, loadProfile, saveConsent, setEmailReminders as saveEmail, setShare as saveShare, startSync } from '../lib/cloud'
 import { db } from '../lib/db'
 import { featuresChosen, keepEverything } from '../lib/features'
@@ -67,6 +68,8 @@ function Signed({ user, children }: { user: User; children: React.ReactNode }) {
         else {
           setShareState(profile.shareStats)
           setEmailState(!!profile.emailReminders)
+          // Regalo de regreso: se mide con la última vez que abrió la app, antes de que startSync la actualice
+          noteComeback(profile.lastSeen?.toMillis?.(), Date.now())
           setPhase('ready')
         }
       } catch {

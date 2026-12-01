@@ -1,7 +1,10 @@
 import { MailWarning } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Outlet, useLocation } from 'react-router-dom'
+import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
+import { todayIso } from '../lib/clock'
+import { useGame, useSavedGame } from '../lib/game'
+import { navDirection, type NavDirection } from '../lib/navDirection'
 import { screenOf, startUsageTracking } from '../lib/usage'
 import { BottomNav } from './BottomNav'
 import { OfflineBanner } from './OfflineBanner'
@@ -45,8 +48,29 @@ function VerifyBanner() {
   )
 }
 
+const WELCOME = 'myfinance:welcome-day'
+
 export function Layout() {
   const { pathname } = useLocation()
+  const navigate = useNavigate()
+  // Dirección del cambio de pantalla, calculada al cambiar la ruta (patrón "estado del render anterior")
+  const [nav, setNav] = useState<{ path: string; dir: NavDirection }>({ path: pathname, dir: 'fade' })
+  if (nav.path !== pathname) setNav({ path: pathname, dir: navDirection(nav.path, pathname) })
+  const game = useGame()
+  const saved = useSavedGame()
+  // Primera vez del día que abre la app: directo a las misiones (una sola vez; con "Saltar por hoy" vuelve al Inicio)
+  useEffect(() => {
+    if (pathname !== '/' || !game || game.firstTxAt === null) return
+    const day = todayIso()
+    if (saved.pathDay === day) return
+    try {
+      if (localStorage.getItem(WELCOME) === day) return
+      localStorage.setItem(WELCOME, day)
+    } catch {
+      return
+    }
+    navigate('/mapa?hoy=1', { replace: true })
+  }, [pathname, game, saved.pathDay, navigate])
   const screen = useRef(screenOf(pathname))
   useEffect(() => {
     screen.current = screenOf(pathname)
@@ -57,7 +81,7 @@ export function Layout() {
       <UpdateBanner />
       <OfflineBanner />
       <VerifyBanner />
-      <div key={pathname} className="page-in">
+      <div key={pathname} className={nav.dir === 'forward' ? 'page-forward' : nav.dir === 'back' ? 'page-back' : 'page-in'}>
         <Outlet />
       </div>
       <WhatsNewHost />

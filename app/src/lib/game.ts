@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useSyncExternalStore } from 'react'
 import { PREFS_EVENT } from './avatar'
+import { COMEBACK_COINS } from './comeback'
 import { useFounder } from './founder'
 import { db, type Goal, type Pocket, type Tx } from './db'
 import { LESSONS } from './lessons'
@@ -28,6 +29,8 @@ interface Saved {
   coins: number
   /** Colores de techo especiales ya comprados con monedas */
   roofs: string[]
+  /** Ítems del avatar comprados con monedas (clave "ranura:id") */
+  wardrobe: string[]
   /** La persona dejó que sus amigos de retos visiten su mundo (solo se publica etapa, racha, nivel y objetos; nunca montos) */
   share: boolean
   /** Días (inicio del día, ms) en que la persona marcó "hoy no gasté": cuentan para la racha */
@@ -38,11 +41,16 @@ interface Saved {
   pathDay: string
   /** Días en que completó la ruta (los últimos 60), para medir si el hábito se pega */
   pathDays: string[]
+  /** Día (AAAA-MM-DD) de la última predicción de gasto y cuánto predijo */
+  predictDay: string
+  predictAmount: number
+  /** Último día (AAAA-MM-DD) en que jugó el duelo relámpago */
+  duelDay: string
 }
 
 const KEY = 'myfinance:game'
 
-const EMPTY: Saved = { lessons: {}, claimed: [], items: [], chestDay: '', chests: 0, roof: '', slots: {}, coins: 0, roofs: [], share: false, quiet: [], reviewDay: '', pathDay: '', pathDays: [] }
+const EMPTY: Saved = { lessons: {}, claimed: [], items: [], chestDay: '', chests: 0, roof: '', slots: {}, coins: 0, roofs: [], wardrobe: [], share: false, quiet: [], reviewDay: '', pathDay: '', pathDays: [], predictDay: '', predictAmount: 0, duelDay: '' }
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
 
 function read(): Saved {
@@ -60,11 +68,15 @@ function read(): Saved {
         slots: p.slots && typeof p.slots === 'object' ? Object.fromEntries(Object.entries(p.slots).filter(([, v]) => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < 5)) : {},
         coins: typeof p.coins === 'number' && Number.isInteger(p.coins) && p.coins >= 0 ? Math.min(p.coins, 9_999_999) : 0,
         roofs: Array.isArray(p.roofs) ? [...new Set(p.roofs.filter((c): c is string => typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c)))].slice(0, 20) : [],
+        wardrobe: Array.isArray(p.wardrobe) ? [...new Set(p.wardrobe.filter((c): c is string => typeof c === 'string' && /^[a-zA-Z]{2,12}:[a-z0-9]{1,12}$/.test(c)))].slice(0, 120) : [],
         share: p.share === true,
         quiet: Array.isArray(p.quiet) ? [...new Set(p.quiet.filter((d): d is number => typeof d === 'number' && Number.isInteger(d) && d > 0))].sort((a, z) => a - z).slice(-400) : [],
         reviewDay: typeof p.reviewDay === 'string' && ISO_DAY.test(p.reviewDay) ? p.reviewDay : '',
         pathDay: typeof p.pathDay === 'string' && ISO_DAY.test(p.pathDay) ? p.pathDay : '',
         pathDays: Array.isArray(p.pathDays) ? [...new Set(p.pathDays.filter((d): d is string => typeof d === 'string' && ISO_DAY.test(d)))].sort().slice(-60) : [],
+        predictDay: typeof p.predictDay === 'string' && ISO_DAY.test(p.predictDay) ? p.predictDay : '',
+        predictAmount: typeof p.predictAmount === 'number' && Number.isFinite(p.predictAmount) && p.predictAmount >= 0 ? Math.min(Math.round(p.predictAmount), 999_999_999) : 0,
+        duelDay: typeof p.duelDay === 'string' && ISO_DAY.test(p.duelDay) ? p.duelDay : '',
       }
     }
   } catch {
@@ -120,6 +132,25 @@ export const markReviewed = (day: string) => {
   if (ISO_DAY.test(day) && saved.reviewDay !== day) write({ ...saved, reviewDay: day })
 }
 
+/** Misión "¿Cuánto gastarás hoy?": guarda la predicción del día (se puede cambiar el mismo día). */
+export const setPrediction = (day: string, amount: number) => {
+  if (!ISO_DAY.test(day) || !Number.isFinite(amount) || amount < 0) return
+  write({ ...saved, predictDay: day, predictAmount: Math.min(Math.round(amount), 999_999_999) })
+}
+
+/** Misión "Duelo relámpago": ya jugó hoy. */
+export const markDuel = (day: string) => {
+  if (ISO_DAY.test(day) && saved.duelDay !== day) write({ ...saved, duelDay: day })
+}
+
+/** Jefe del domingo: 10 monedas de Tití (sin valor real) y XP, una sola vez por semana (`key` viene de `bossKey`). */
+export const BOSS_COINS = 10
+export const claimBoss = (key: string): boolean => {
+  if (!/^jefe:\d{4}-\d{2}-\d{2}$/.test(key) || saved.claimed.includes(key)) return false
+  write({ ...saved, coins: saved.coins + BOSS_COINS, claimed: [...saved.claimed, key] })
+  return true
+}
+
 /** Premio de completar la ruta del día: 5 monedas de Tití (sin valor real) y XP, una sola vez por día. */
 export const PATH_COINS = 5
 export const claimPathReward = (day: string): boolean => {
@@ -134,6 +165,24 @@ export const claimResist = (wishId: number): boolean => {
   const key = `resiste:${wishId}`
   if (!Number.isInteger(wishId) || saved.claimed.includes(key)) return false
   write({ ...saved, coins: saved.coins + RESIST_COINS, claimed: [...saved.claimed, key] })
+  return true
+}
+
+/** Regalo de regreso (ver `comeback.ts`): `COMEBACK_COINS` monedas de Tití (sin valor real) y XP, una sola vez por día de regreso. */
+export const claimComeback = (day: string): boolean => {
+  const key = `vuelta:${day}`
+  if (!ISO_DAY.test(day) || saved.claimed.includes(key)) return false
+  write({ ...saved, coins: saved.coins + COMEBACK_COINS, claimed: [...saved.claimed, key] })
+  return true
+}
+
+/** Sello de por vida (ver `gift.ts`): queda en `claimed` para siempre. */
+export const SEAL_KEY = 'sello-vida'
+/** Recibe el regalo del correo: el sello y sus monedas de Tití (sin valor real), una sola vez. `coins` 0 = solo el sello (ya reclamado en otro dispositivo). */
+export const claimLifetimeSeal = (coins: number): boolean => {
+  if (saved.claimed.includes(SEAL_KEY)) return false
+  const c = Number.isInteger(coins) ? Math.max(0, Math.min(coins, 500)) : 0
+  write({ ...saved, coins: saved.coins + c, claimed: [...saved.claimed, SEAL_KEY] })
   return true
 }
 
@@ -174,11 +223,21 @@ export const buyRoof = (hex: string): boolean => {
   return true
 }
 
+/** Compra con monedas los ítems de avatar que aún no tiene (todo o nada). false si no alcanzan. */
+export const buyWardrobe = (items: { key: string; price: number }[]): boolean => {
+  const need = items.filter((i) => !saved.wardrobe.includes(i.key))
+  if (need.length === 0) return true
+  const total = need.reduce((n, i) => n + i.price, 0)
+  if (saved.coins < total) return false
+  write({ ...saved, coins: saved.coins - total, wardrobe: [...new Set([...saved.wardrobe, ...need.map((i) => i.key)])].slice(0, 120) })
+  return true
+}
+
 /** Activa o apaga que los amigos de retos puedan visitar mi mundo. */
 export const setShareWorld = (on: boolean) => write({ ...saved, share: on })
 
 /** Colores de techo gratis. Los demás se compran con monedas. */
-export const ROOF_FREE = ['#c4553d', '#258374', '#e3b341', '#3a78c8', '#6b7280']
+export const ROOF_FREE = ['#c4553d', '#3f51c9', '#f5b82e', '#3a78c8', '#6b7280']
 
 /** Cambia el color del techo, solo a uno gratis o ya comprado. */
 export const setRoofColor = (hex: string) => {

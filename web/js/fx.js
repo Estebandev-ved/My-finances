@@ -20,7 +20,7 @@ function size() {
   cv.height = H * d
   ctx.setTransform(d, 0, 0, d, 0, 0)
 }
-const tones = ['#5cc4b2', '#e3b341', '#5fd3a5']
+const tones = ['#8db8f2', '#e8b04a', '#5fd39a']
 function spawn(x, y, burst) {
   coins.push({
     x, y,
@@ -60,7 +60,7 @@ if (ctx) {
           const max = a.m || b.m ? 170 : 125
           if (d < max) {
             ctx.globalAlpha = (1 - d / max) * (a.m || b.m ? 0.9 : 0.6)
-            ctx.strokeStyle = a.m || b.m ? '#e3b341' : '#5cc4b2'
+            ctx.strokeStyle = a.m || b.m ? '#e8b04a' : '#8db8f2'
             ctx.beginPath()
             ctx.moveTo(a.x, a.y)
             ctx.lineTo(b.x, b.y)
@@ -68,7 +68,7 @@ if (ctx) {
           }
         }
       }
-      ctx.fillStyle = '#5fd3a5'
+      ctx.fillStyle = '#5fd39a'
       for (const n of nodes) {
         ctx.globalAlpha = 0.95
         ctx.beginPath()

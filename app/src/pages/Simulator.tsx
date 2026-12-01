@@ -128,14 +128,14 @@ export function SimulatorPage() {
               <AreaChart data={base.series.filter((_, i) => i % step === 0 || i === base.series.length - 1)} margin={{ top: 6, right: 4, left: 4, bottom: 0 }}>
                 <defs>
                   <linearGradient id="sim" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#5cc4b2" stopOpacity={0.5} />
-                    <stop offset="100%" stopColor="#5cc4b2" stopOpacity={0} />
+                    <stop offset="0%" stopColor="var(--color-brand-soft)" stopOpacity={0.5} />
+                    <stop offset="100%" stopColor="var(--color-brand-soft)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <XAxis dataKey="w" hide />
                 <YAxis hide domain={[0, Math.max(t, ...base.series.map((s) => s.v))]} />
                 <ReferenceLine y={t} stroke="#2dd4a0" strokeDasharray="4 4" />
-                <Area type="monotone" dataKey="v" stroke="#5cc4b2" strokeWidth={2} fill="url(#sim)" isAnimationActive />
+                <Area type="monotone" dataKey="v" stroke="var(--color-brand-soft)" strokeWidth={2} fill="url(#sim)" isAnimationActive />
               </AreaChart>
             </ResponsiveContainer>
           </div>

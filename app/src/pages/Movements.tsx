@@ -1,4 +1,5 @@
 import { SkelList } from '../components/Skeletons'
+import { AnimatedList } from '../components/AnimatedList'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { categoryIcon } from '../lib/categoryIcons'
 import { feelingEmoji, feelingLabel } from '../lib/cooler'
@@ -14,6 +15,7 @@ import { useFeatures } from '../lib/features'
 import { mapsUrl, placeName } from '../lib/geo'
 import { loadPhoto } from '../lib/receipts'
 import { deleteTx, restoreTx } from '../lib/transactions'
+import { SwipeToDelete } from '../components/SwipeToDelete'
 import { offerUndo } from '../lib/undo'
 import { useNow } from '../lib/clock'
 
@@ -235,7 +237,7 @@ export function Movements() {
                   <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">{relativeDay(g.day)}</h2>
                   {g.items.some((t) => t.type === 'expense') && <span className="tabular text-[11px] text-muted">Gastaste {formatCop(g.items.filter((t) => t.type === 'expense').reduce((s, t) => s + t.amount, 0))}</span>}
                 </div>
-                <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+                <AnimatedList className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
                   {g.rows.map((row) => {
                     if (row.k === 'tr') return <TrailRow key={`tr${row.r.id}`} r={row.r} account={row.r.accountId ? accountName.get(row.r.accountId) : undefined} />
                     const t = row.t
@@ -243,6 +245,12 @@ export function Movements() {
                     const Icon = categoryIcon(t.category, out)
                     return (
                       <li key={t.id}>
+                        <SwipeToDelete
+                          label="Borrar"
+                          onDelete={() => {
+                            void deleteTx(t).then(() => offerUndo('Movimiento borrado', () => restoreTx(t)))
+                          }}
+                        >
                         <button onClick={() => setSelectedId(t.id)} className="flex w-full items-center gap-3 px-4 py-3 text-left active:bg-elevated">
                           <span className={`flex size-9 shrink-0 items-center justify-center rounded-full ${out ? 'bg-expense/15 text-expense' : 'bg-income/15 text-income'}`}>
                             <Icon size={17} strokeWidth={1.9} />
@@ -265,10 +273,11 @@ export function Movements() {
                           </span>
                           <span className={`tabular text-sm font-semibold ${out ? 'text-expense' : 'text-income'}`}>{formatSigned(t.amount, out ? '−' : '+')}</span>
                         </button>
+                        </SwipeToDelete>
                       </li>
                     )
                   })}
-                </ul>
+                </AnimatedList>
               </section>
             ))
           )}

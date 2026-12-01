@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowDown, ArrowUp, Bell, CalendarCheck, ChevronDown, Eye, EyeOff, HandCoins, MessageCircleReply, Shield, Sparkles, Store, Target, TrendingUp, Wallet, type LucideIcon } from 'lucide-react'
+import { ArrowDown, ArrowUp, Bell, CalendarCheck, ChevronDown, Eye, EyeOff, Flame, HandCoins, MessageCircleReply, Shield, Sparkles, Store, Target, TrendingUp, Wallet, type LucideIcon } from 'lucide-react'
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Avatar, SpeechBubble } from '../components/Character'
@@ -37,15 +37,16 @@ import { SurveyCard } from '../components/SurveyCard'
 import { moodFromScore, UserAvatar } from '../components/UserAvatar'
 import { useAvatar } from '../lib/avatar'
 import { useCoach } from '../lib/coach'
-import { useGame, useSavedGame } from '../lib/game'
+import { SEAL_KEY, useGame, useSavedGame } from '../lib/game'
 import { MicroPoll } from '../components/MicroPoll'
 import { CoolerCard } from '../components/CoolerCard'
+import { ComebackCard } from '../components/ComebackCard'
 import { MarketTodayCard } from '../components/MarketTodayCard'
 import { IncomeGrowthCard } from '../components/IncomeGrowthCard'
 import { useReminders } from '../lib/reminders'
 import { useFeatures, type FeatureId } from '../lib/features'
 import { useSession } from '../lib/session'
-import { useCountUp } from '../lib/useCountUp'
+import { Money } from '../components/Money'
 import { useNow } from '../lib/clock'
 import { Glyph } from '../components/Glyph'
 
@@ -132,7 +133,6 @@ export function Home() {
     }
   }, [accounts, loans, txs, pockets, businesses, debts, payments, profile, clock])
 
-  const shown = useCountUp(data?.total ?? 0)
   const says = rufoSays(game, coach, new Date(clock).getHours())
   // El ánimo de Tití sigue lo que pasa: de noche duerme; con la racha en peligro se preocupa (acompaña, no regaña); si ya anotaste hoy, contento
   const hourNow = new Date(clock).getHours()
@@ -188,14 +188,24 @@ export function Home() {
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between text-xs font-medium tracking-wider text-muted">
                   <span className="flex items-center gap-1.5">
-                    PATRIMONIO TOTAL
+                    Saldo total
                     <button aria-label={hidden ? 'Mostrar saldo' : 'Ocultar saldo'} onClick={() => setHidden((h) => !h)}>
                       {hidden ? <EyeOff size={14} /> : <Eye size={14} />}
                     </button>
                   </span>
                 </div>
-                <p className="tabular mt-2 font-display text-[44px] font-bold leading-none tracking-tight">{mask(formatCop(shown))}</p>
+                <p className="tabular mt-2 font-display text-[44px] font-bold leading-none tracking-tight">{hidden ? '••••••' : <Money value={data?.total ?? 0} />}</p>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
+                  {game && game.streak > 0 && (
+                    <Link to="/mapa" className="flex items-center gap-1 rounded-full bg-maize/15 px-2 py-0.5 text-[11px] font-semibold text-maize">
+                      <Flame size={12} /> {game.streak} {game.streak === 1 ? 'día' : 'días'}
+                    </Link>
+                  )}
+                  {savedGame.claimed.includes(SEAL_KEY) && (
+                    <span className="flex items-center gap-1 rounded-full bg-maize/15 px-2 py-0.5 text-[11px] font-semibold text-maize" title="Tu cuenta tiene el sello de por vida">
+                      ∞ De por vida
+                    </span>
+                  )}
                   <span className="flex items-center gap-1 rounded-full bg-income/15 px-2 py-0.5 text-[11px] font-semibold text-income">
                     <TrendingUp size={12} />
                     {data.growth >= 0 ? '+' : ''}
@@ -221,6 +231,9 @@ export function Home() {
           </section>
 
           <FirstSteps hasBalance={(accounts ?? []).some((a) => a.balance > 0)} txCount={txs?.length ?? 0} goalCount={goalCount ?? 0} />
+
+          {/* Regalo por volver tras 7 días o más (solo aparece en ese caso) */}
+          <ComebackCard />
 
           {/* Zona 1: lo de hoy */}
           <DailyPathCard />

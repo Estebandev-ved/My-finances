@@ -60,7 +60,7 @@ const TERMS: { h: string; p: string[] }[] = [
   },
   {
     h: 'El piloto',
-    p: ['Mientras dura el piloto la app es gratis. Quienes entran entre los primeros cupos la usan gratis de por vida, mientras sigan usándola (ver "Tu cuenta"), con la insignia de Fundador/a. La app está en construcción: puede tener errores o cambiar. Te recomendamos bajar de vez en cuando tu respaldo en archivo.'],
+    p: ['Mientras dura el piloto la app es gratis. Quienes entran entre los primeros cupos, con la insignia de Fundador/a, la usan gratis de por vida, incluido el plan de pago más completo que ofrezcamos más adelante, mientras sigan usándola (ver "Tu cuenta"). Más adelante habrá un plan Gratis y planes de pago con funciones extra; te avisaremos antes de cobrar cualquier plan. El sello de por vida que regalamos por correo a quien lleva racha asegura tu cuenta y el plan Gratis, y no incluye los planes de pago. La app está en construcción: puede tener errores o cambiar. Te recomendamos bajar de vez en cuando tu respaldo en archivo.'],
   },
   {
     h: 'Uso respetuoso',

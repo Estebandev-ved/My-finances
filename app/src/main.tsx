@@ -8,10 +8,13 @@ import { registerSW } from 'virtual:pwa-register'
 import { initDiag } from './lib/diag'
 import { initTheme } from './lib/theme'
 import { applyTextSize } from './lib/textSize'
+import { captureGiftToken } from './lib/gift'
 
 initTheme()
 applyTextSize()
 initDiag()
+// El enlace del correo de agradecimiento trae ?regalo=...: se guarda antes de que el inicio de sesión cambie la dirección
+captureGiftToken()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

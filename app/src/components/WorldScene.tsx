@@ -4,8 +4,8 @@ import type { Extra } from '../lib/world'
 import type { Neighbor, Season, Weather } from '../lib/worldLife'
 import type { VisitKind } from '../lib/worldVisit'
 
-const INK = '#1b1517'
-const line = { stroke: INK, strokeWidth: 2.5, strokeLinejoin: 'round', strokeLinecap: 'round' } as const
+const INK = '#23324a'
+const line = { stroke: INK, strokeWidth: 1.8, strokeLinejoin: 'round', strokeLinecap: 'round' } as const
 
 /** Color de techo por defecto y los que se pueden elegir. */
 export const ROOF_DEFAULT = '#c4553d'
@@ -27,13 +27,13 @@ function Sky({ night, weather }: { night: boolean; weather: Weather }) {
     <>
       <defs>
         <linearGradient id="w-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={night ? '#171533' : cloudy ? '#b9c9d3' : '#8fd0e8'} />
-          <stop offset="0.7" stopColor={night ? '#2d2a57' : cloudy ? '#dbe2e3' : '#fdeccb'} />
-          <stop offset="1" stopColor={night ? '#3a3568' : cloudy ? '#efe9dc' : '#ffd9a0'} />
+          <stop offset="0" stopColor={night ? '#0f1a33' : cloudy ? '#b9c9d3' : '#7fb8e0'} />
+          <stop offset="0.7" stopColor={night ? '#1d2c52' : cloudy ? '#dbe2e3' : '#cfe6f5'} />
+          <stop offset="1" stopColor={night ? '#2a3c68' : cloudy ? '#e8eef2' : '#eaf4fb'} />
         </linearGradient>
         <radialGradient id="w-sun" cx="0.5" cy="0.5" r="0.5">
           <stop offset="0" stopColor={night ? '#fff6c9' : '#fff3b0'} stopOpacity="0.95" />
-          <stop offset="1" stopColor={night ? '#fff6c9' : '#ffd34d'} stopOpacity="0" />
+          <stop offset="1" stopColor={night ? '#fff6c9' : '#f6d77a'} stopOpacity="0" />
         </radialGradient>
         <linearGradient id="w-grass" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={night ? '#2a7350' : '#58c07f'} />
@@ -73,7 +73,7 @@ function Sky({ night, weather }: { night: boolean; weather: Weather }) {
       ) : (
         <>
           <circle cx="302" cy="46" r="52" fill="url(#w-sun)" opacity={cloudy ? 0.5 : 1} />
-          <circle cx="302" cy="46" r="19" fill="#ffd34d" {...line} opacity={cloudy ? 0.85 : 1} />
+          <circle cx="302" cy="46" r="19" fill="#f6d77a" {...line} opacity={cloudy ? 0.85 : 1} />
         </>
       )}
       <g className="w-par w-par-far">

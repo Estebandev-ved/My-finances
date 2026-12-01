@@ -63,7 +63,7 @@ export function Login() {
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col px-5" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 24px)', paddingBottom: 'calc(env(safe-area-inset-bottom) + 24px)' }}>
       <div className="flex flex-col items-center text-center">
-        <Character name="rufo" mood="happy" className="w-40 rounded-[28px] shadow-[0_0_60px_rgb(37_131_116/0.3)]" />
+        <Character name="rufo" mood="happy" className="w-40 rounded-[28px] shadow-[0_0_60px_rgb(42_94_168/0.28)]" />
         <h1 className="mt-5 font-display text-3xl font-bold tracking-tight">
           My<span className="text-brand">finance</span>
         </h1>

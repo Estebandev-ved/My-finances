@@ -41,14 +41,14 @@ export async function worldPhoto(svg: SVGSVGElement, caption: string): Promise<B
     canvas.height = H + FOOT
     const ctx = canvas.getContext('2d')
     if (!ctx) throw new Error('Tu navegador no puede armar la imagen.')
-    ctx.fillStyle = '#0e1213'
+    ctx.fillStyle = '#0f1220'
     ctx.fillRect(0, 0, canvas.width, canvas.height)
     ctx.drawImage(image, 0, 0, W, H)
     ctx.fillStyle = '#f1f4f3'
     ctx.font = "700 46px 'Space Grotesk Variable', system-ui, sans-serif"
     ctx.textBaseline = 'middle'
     ctx.fillText(caption.slice(0, 48), 48, H + 56)
-    ctx.fillStyle = '#5cc4b2'
+    ctx.fillStyle = '#f5b82e'
     ctx.font = "700 34px 'Space Grotesk Variable', system-ui, sans-serif"
     ctx.fillText('Myfinance · Mi mundo', 48, H + 108)
     return await new Promise<Blob>((ok, fail) => canvas.toBlob((b) => (b ? ok(b) : fail(new Error('No se pudo guardar la imagen.'))), 'image/png'))

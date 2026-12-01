@@ -119,11 +119,31 @@ describe('baúl y monedas de Rufo (en el teléfono)', () => {
     expect(JSON.parse(mem.get('myfinance:game')!)).toMatchObject({ coins: 100 - g.ROOF_PRICE, roofs: ['#8e5bd6'], roof: '#8e5bd6' })
   })
 
+  it('los ítems de avatar se compran todo o nada y una sola vez', () => {
+    const items = [
+      { key: 'hat:crown', price: 150 },
+      { key: 'neck:chain', price: 120 },
+    ]
+    g.importGame({ lessons: {}, claimed: [], coins: 200 })
+    expect(g.buyWardrobe(items)).toBe(false)
+    expect(g.exportGame()).toMatchObject({ coins: 200, wardrobe: [] })
+    g.importGame({ lessons: {}, claimed: [], coins: 300 })
+    expect(g.buyWardrobe(items)).toBe(true)
+    expect(g.exportGame()).toMatchObject({ coins: 30, wardrobe: ['hat:crown', 'neck:chain'] })
+    expect(g.buyWardrobe(items)).toBe(true)
+    expect(g.exportGame().coins).toBe(30)
+  })
+
+  it('un respaldo no puede colar claves raras en el clóset', () => {
+    g.importGame({ lessons: {}, claimed: [], wardrobe: ['hat:cap', '<script>', 5, 'hat:vueltiao'] })
+    expect(g.exportGame().wardrobe).toEqual(['hat:cap', 'hat:vueltiao'])
+  })
+
   it('no deja poner un techo que no es gratis ni comprado', () => {
     g.setRoofColor('#8e5bd6')
     expect(JSON.parse(mem.get('myfinance:game') ?? '{}').roof ?? '').toBe('')
-    g.setRoofColor('#258374')
-    expect(JSON.parse(mem.get('myfinance:game')!).roof).toBe('#258374')
+    g.setRoofColor('#3f51c9')
+    expect(JSON.parse(mem.get('myfinance:game')!).roof).toBe('#3f51c9')
   })
 
   it('un respaldo con datos raros no rompe nada', () => {

@@ -1,6 +1,6 @@
 import { Titi, type TitiMood } from './Titi'
 
-/** 'rufo' es el nombre interno de la guía de la app: ahora es Tití (mono tití). Los demás personajes siguen como estaban. */
+/** 'rufo' es el nombre interno de la guía de la app: ahora es Tití (mono tití). Los demás se generan con `scripts/make-characters.py` (mismo estilo que Tití). */
 export type CharacterName = 'rufo' | 'granizo' | 'brownie' | 'don-preston' | 'cerdito-meta'
 
 const ALT: Record<CharacterName, string> = {
@@ -22,13 +22,13 @@ export function Character({ name, className = '', mood = 'neutral' }: { name: Ch
   return <img src={`/characters/${name}.svg`} alt={ALT[name]} className={`block h-auto ${className}`} draggable={false} />
 }
 
-/** Altura (0 a 1) donde está la cara de cada personaje en su ilustración de 300×420. */
-const FACE_Y: Record<CharacterName, number> = {
-  rufo: 0.28,
-  granizo: 0.5,
-  brownie: 0.53,
-  'don-preston': 0.37,
-  'cerdito-meta': 0.52,
+/** Dónde está la cara de cada personaje en su ilustración de 300×420: altura (0 a 1) y ancho de la imagen (en % del círculo). */
+const FACE: Record<CharacterName, { y: number; w: number }> = {
+  rufo: { y: 0.28, w: 230 },
+  granizo: { y: 0.52, w: 175 },
+  brownie: { y: 0.57, w: 165 },
+  'don-preston': { y: 0.4, w: 140 },
+  'cerdito-meta': { y: 0.55, w: 150 },
 }
 
 /** Recorte circular de la cara del personaje, para cabeceras y burbujas. */
@@ -49,7 +49,7 @@ export function Avatar({ name, size = 48, mood = 'neutral' }: { name: CharacterN
         alt={ALT[name]}
         draggable={false}
         className="absolute left-1/2 max-w-none -translate-x-1/2"
-        style={{ width: '230%', top: `${50 - FACE_Y[name] * 322}%` }}
+        style={{ width: `${FACE[name].w}%`, top: `${50 - FACE[name].y * FACE[name].w * 1.4}%` }}
       />
     </span>
   )

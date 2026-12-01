@@ -1,52 +1,63 @@
 @import '@fontsource-variable/inter';
-@import '@fontsource-variable/space-grotesk';
 @import 'tailwindcss';
 
+/* Identidad "Banca clara": azul acero de marca, superficies blancas con sombra suave,
+   azul cielo de apoyo, oro solo para monedas/logros y semáforo sobrio (verde / coral).
+   Los personajes siguen siendo la esencia; la interfaz que los rodea es limpia y seria. */
 @theme {
-  --color-bg: #0e1213;
-  --color-surface: #161c1d;
-  --color-elevated: #1f2728;
-  --color-line: #2b3435;
-  --color-brand: #258374;
-  --color-brand-soft: #5cc4b2;
-  --color-ink: #f1f4f3;
-  --color-muted: #98a5a3;
-  --color-income: #5fd3a5;
-  --color-expense: #e58a74;
-  --color-warn: #e3b341;
-  --color-cream: #f4e9d1;
-  --color-bubble: #14201f;
-  --color-paper: #f4e9d1;
+  --color-bg: #0b1626;
+  --color-surface: #12233b;
+  --color-elevated: #1a3050;
+  --color-line: #28425f;
+  --color-brand: #3a78d6;
+  --color-brand-soft: #8db8f2;
+  --color-maize: #e8b04a;
+  --color-ink: #eaf2fb;
+  --color-muted: #93a6c0;
+  --color-income: #5fd39a;
+  --color-expense: #ff8a7a;
+  --color-warn: #e8b04a;
+  --color-cream: #eaf2fb;
+  --color-bubble: #14284a;
+  --color-paper: #eaf2fb;
+  --color-sky: #6aaed0;
 
   --font-sans: 'Inter Variable', system-ui, sans-serif;
-  --font-display: 'Space Grotesk Variable', 'Inter Variable', sans-serif;
+  --font-display: 'Inter Variable', system-ui, sans-serif;
 }
 
-/* Modo claro: se activa con data-theme="light" (ver lib/theme.ts) */
+/* Modo claro (predeterminado): se activa con data-theme="light" (ver lib/theme.ts) */
 :root[data-theme='light'] {
-  --stroke: #16161a;
-  --color-bg: #f5f6f4;
+  --stroke: #9db2cc;
+  --shadow-ink: #1d3a63;
+  --color-bg: #eef3f9;
   --color-surface: #ffffff;
-  --color-elevated: #ebeeec;
-  --color-line: #d5dbd9;
-  --color-ink: #121816;
-  --color-muted: #5e6b69;
-  --color-brand-soft: #1f7a6c;
-  --color-income: #0c8a62;
-  --color-expense: #c4553d;
-  --color-warn: #a86f00;
-  --color-bubble: #e8f3f0;
+  --color-elevated: #e5edf6;
+  --color-line: #d3dfec;
+  --color-ink: #11223c;
+  --color-muted: #566a85;
+  --color-brand: #2a5ea8;
+  --color-brand-soft: #2a5ea8;
+  --color-maize: #a8690a;
+  --color-income: #1b7f4f;
+  --color-expense: #c8402f;
+  --color-warn: #a8690a;
+  --color-bubble: #e4eefa;
+  --color-cream: #e9f1fa;
+  --color-paper: #ffffff;
+  --color-sky: #4c93b8;
 }
 
 :root[data-theme='light'] .hero-card {
   background:
-    radial-gradient(120% 90% at 100% 0%, rgb(37 131 116 / 0.16), transparent 60%),
-    linear-gradient(160deg, #dff0ec 0%, #ffffff 70%);
+    radial-gradient(90% 80% at 100% 0%, rgb(106 174 208 / 0.35), transparent 62%),
+    linear-gradient(160deg, #d9e8f6 0%, #ffffff 78%);
 }
 
 :root {
-  /* Color del contorno de tinta: crema sobre oscuro, tinta sobre claro */
-  --stroke: #f4e9d1;
+  /* Color del contorno suave de detalles (tiquetes, pastillas) */
+  --stroke: #3b5878;
+  --shadow-ink: #000000;
 }
 
 /* ───────── Tarjetas con esencia: papel y tinta (como los personajes) ─────────
@@ -60,17 +71,14 @@
 
 .t-ink {
   background: var(--color-surface);
-  border: 2px solid var(--stroke);
-  border-radius: 14px;
-  box-shadow: 4px 4px 0 var(--color-brand);
-  transition:
-    transform 0.12s ease,
-    box-shadow 0.12s ease;
+  border: 1px solid var(--color-line);
+  border-radius: 20px;
+  box-shadow: var(--card-shadow);
+  transition: transform 0.12s ease;
 }
 a.t-ink:active,
 button.t-ink:active {
-  transform: translate(3px, 3px);
-  box-shadow: 1px 1px 0 var(--color-brand);
+  transform: scale(0.98);
 }
 
 /* Barra: una banda de color al lado y esquinas casi rectas. Para consejos y avisos. */
@@ -78,8 +86,9 @@ button.t-ink:active {
   --bar: var(--color-brand);
   background: var(--color-surface);
   border: 1px solid var(--color-line);
-  border-left: 6px solid var(--bar);
-  border-radius: 3px;
+  border-left: 4px solid var(--bar);
+  border-radius: 16px;
+  box-shadow: var(--card-shadow);
 }
 .t-bar-income {
   --bar: var(--color-income);
@@ -99,16 +108,17 @@ button.t-ink:active {
 
 /* Contorno de tinta y sombra dura para tarjetas que ya traen su propio fondo (las de degradado) */
 .t-ink-line {
-  border: 2px solid var(--stroke);
-  border-radius: 16px;
-  box-shadow: 4px 4px 0 var(--color-brand);
+  border: 1px solid var(--color-line);
+  border-radius: 24px;
+  box-shadow: var(--card-shadow);
 }
 
 /* Grande: esquinas distintas y fondo teñido, sin borde. Para cifras. */
 .t-big {
   --tone: var(--color-brand);
-  background: color-mix(in srgb, var(--tone) 16%, var(--color-surface));
-  border-radius: 6px 26px 6px 26px;
+  background: color-mix(in srgb, var(--tone) 12%, var(--color-surface));
+  border: 1px solid color-mix(in srgb, var(--tone) 22%, var(--color-line));
+  border-radius: 20px;
 }
 .t-big-income {
   --tone: var(--color-income);
@@ -123,17 +133,18 @@ button.t-ink:active {
 /* Calcomanía: borde grueso de color y un poco inclinada. Para lo que se quiere destacar. */
 .t-sticker {
   background: var(--color-surface);
-  border: 2.5px solid var(--color-brand);
-  border-radius: 12px;
-  transform: rotate(-0.7deg);
+  border: 1px solid color-mix(in srgb, var(--color-brand) 45%, var(--color-line));
+  border-radius: 18px;
+  box-shadow: var(--card-shadow);
 }
 
 /* Tiquete: talón con línea punteada y dos muescas. Para lo que tiene fecha. */
 .t-ticket {
   position: relative;
   background: var(--color-surface);
-  border: 1.5px solid var(--stroke);
-  border-radius: 6px;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  box-shadow: var(--card-shadow);
 }
 .t-ticket-cut {
   position: relative;
@@ -150,7 +161,7 @@ button.t-ink:active {
   height: 16px;
   border-radius: 50%;
   background: var(--color-bg);
-  border: 1.5px solid var(--stroke);
+  border: 1px solid var(--color-line);
 }
 .t-ticket-cut::before {
   top: -17px;
@@ -163,7 +174,7 @@ button.t-ink:active {
 
 /* Puntitos de imprenta (trama de caricatura): decoración suave */
 .halftone {
-  background-image: radial-gradient(color-mix(in srgb, var(--stroke) 18%, transparent) 1.1px, transparent 1.3px);
+  background-image: radial-gradient(color-mix(in srgb, var(--stroke) 14%, transparent) 1.1px, transparent 1.3px);
   background-size: 9px 9px;
 }
 
@@ -171,9 +182,9 @@ button.t-ink:active {
 .h-mark::after {
   content: '';
   display: block;
-  width: 30px;
-  height: 4px;
-  margin-top: 3px;
+  width: 28px;
+  height: 3px;
+  margin-top: 4px;
   background: var(--color-brand);
   border-radius: 2px;
 }
@@ -186,6 +197,19 @@ body,
 
 html {
   color-scheme: dark;
+  --card-shadow: 0 1px 2px rgb(0 0 0 / 0.25), 0 8px 24px -12px rgb(0 0 0 / 0.45);
+}
+html[data-theme='light'] {
+  color-scheme: light;
+  --card-shadow: 0 1px 2px rgb(17 34 60 / 0.05), 0 10px 28px -14px rgb(42 94 168 / 0.28);
+}
+
+/* Títulos: más sobrios y compactos */
+h1,
+h2,
+h3,
+.font-display {
+  letter-spacing: -0.015em;
 }
 
 body {
@@ -209,37 +233,24 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Tarjeta de patrimonio: degradado rojo oscuro a negro */
+/* Tarjeta de patrimonio: degradado azul con luz de cielo y una ola suave al pie */
 .hero-card {
   position: relative;
   background:
-    radial-gradient(120% 90% at 100% 0%, rgb(37 131 116 / 0.45), transparent 60%),
-    linear-gradient(160deg, #10312c 0%, #161c1d 70%);
+    radial-gradient(100% 80% at 100% 0%, rgb(106 174 208 / 0.30), transparent 60%),
+    linear-gradient(160deg, #1d4a86 0%, #12233b 76%);
 }
-
-/* Marcas de esquina estilo cómic: cuatro ángulos pequeños en la hero */
-.hero-card::before,
 .hero-card::after {
   content: '';
   position: absolute;
-  width: 14px;
-  height: 14px;
-  border: 2px solid var(--stroke);
-  opacity: 0.55;
+  inset: auto 0 0 0;
+  height: 46px;
   pointer-events: none;
+  background: color-mix(in srgb, var(--color-sky) 14%, transparent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 46' preserveAspectRatio='none'%3E%3Cpath d='M0 22C70 4 130 40 200 24S330 6 400 24V46H0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 46' preserveAspectRatio='none'%3E%3Cpath d='M0 22C70 4 130 40 200 24S330 6 400 24V46H0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
 }
-.hero-card::before {
-  top: 8px;
-  left: 8px;
-  border-right: none;
-  border-bottom: none;
-}
-.hero-card::after {
-  bottom: 8px;
-  right: 8px;
-  border-left: none;
-  border-top: none;
-}
+
 
 /* Trama de puntitos sutil detrás del saldo */
 .hero-dots {
@@ -319,6 +330,20 @@ body {
 }
 .titi-pulse {
   animation: titi-pulse 3.2s ease-in-out infinite;
+}
+
+/* Sello de por vida: aparece girando y con un brillo que lo recorre (apagado con reducir movimiento) */
+@keyframes seal-pop {
+  0% { transform: scale(0.4) rotate(-25deg); opacity: 0; }
+  60% { transform: scale(1.12) rotate(6deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+@keyframes seal-glow {
+  0%, 100% { filter: drop-shadow(0 0 10px rgba(245, 184, 46, 0.45)); }
+  50% { filter: drop-shadow(0 0 26px rgba(255, 217, 120, 0.9)); }
+}
+.seal-pop {
+  animation: seal-pop 0.9s cubic-bezier(0.2, 0.8, 0.3, 1) both, seal-glow 2.6s ease-in-out 0.9s infinite;
 }
 
 @keyframes rise {
@@ -719,6 +744,51 @@ body {
   animation: page-in 0.28s ease-out both;
 }
 
+/* Cambio de pantalla con dirección, como en una app nativa: adelante entra por la derecha, atrás por la izquierda */
+@keyframes page-forward {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes page-back {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.page-forward {
+  animation: page-forward 0.26s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+.page-back {
+  animation: page-back 0.26s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+/* Hoja inferior: barrita para arrastrar hacia abajo y cerrar */
+.sheet-grip {
+  touch-action: none;
+  cursor: grab;
+}
+.sheet-settle {
+  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+/* Fila que se desliza a la izquierda para borrar */
+.swipe-row {
+  touch-action: pan-y;
+}
+.swipe-settle {
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
 @keyframes bob {
   0%,
   100% {
@@ -842,6 +912,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .seal-pop,
   .rise,
   .skeleton,
   .t-ink,
@@ -855,6 +926,8 @@ body {
   .dot,
   .coin-drop,
   .page-in,
+  .page-forward,
+  .page-back,
   .bob,
   .pop,
   .orbit,
@@ -1014,7 +1087,7 @@ body {
   animation: sc-slide 14s linear infinite;
 }
 .sc-ground {
-  background-image: repeating-linear-gradient(90deg, #0b0b0d 0 24px, transparent 24px 48px);
+  background-image: repeating-linear-gradient(90deg, var(--color-line) 0 24px, transparent 24px 48px);
   animation: sc-dash 0.9s linear infinite;
 }
 .sc-hop {
@@ -1047,7 +1120,7 @@ body {
   animation: sc-fill 0.4s ease-out both;
 }
 .sc-stripes {
-  background-image: repeating-linear-gradient(45deg, #f5a524 0 8px, #ffcf66 8px 16px);
+  background-image: repeating-linear-gradient(45deg, var(--color-brand) 0 8px, var(--color-sky) 8px 16px);
   background-size: 32px 100%;
   animation: sc-stripes 0.6s linear infinite;
 }
@@ -1058,12 +1131,12 @@ body {
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  border: 3px solid #0b0b0d;
-  background: radial-gradient(circle at 30% 30%, #ffe08a, #f5a524 60%, #c47d0e);
+  border: 2px solid #8a5f10;
+  background: radial-gradient(circle at 30% 30%, #f6dc95, #e8b04a 60%, #bf8a1f);
   color: #7a4a05;
   font-weight: 900;
   font-family: var(--font-display);
-  box-shadow: 2px 2px 0 #0b0b0d;
+  box-shadow: 0 2px 4px rgb(17 34 60 / 0.25);
 }
 .sc-coin.off {
   background: transparent;
@@ -1079,7 +1152,7 @@ body {
   background: radial-gradient(circle, rgb(247 238 218 / 0.42) 0%, rgb(247 238 218 / 0.16) 45%, transparent 70%);
 }
 :root[data-theme='light'] .sc-spot {
-  background: radial-gradient(circle, rgb(37 131 116 / 0.1) 0%, transparent 65%);
+  background: radial-gradient(circle, rgb(63 81 201 / 0.14) 0%, transparent 65%);
 }
 
 /* Tití: parpadea, mueve la cola, respira y (dormido) suelta zzz */

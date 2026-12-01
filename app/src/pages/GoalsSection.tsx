@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { AnimatedList } from '../components/AnimatedList'
 import { Check, ExternalLink, Link2, Plus, Sparkles, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Character } from '../components/Character'
@@ -41,6 +42,7 @@ export function Goals() {
         </button>
       </div>
 
+      <AnimatedList as="div" className="space-y-4">
       {goals?.map((g) => {
         const pct = g.target > 0 ? Math.min(100, (g.saved / g.target) * 100) : 0
         const done = isGoalDone(g)
@@ -67,6 +69,7 @@ export function Goals() {
           </div>
         )
       })}
+      </AnimatedList>
 
       {creating && <NewGoalSheet onClose={() => setCreating(false)} />}
       {depositing && <DepositSheet goal={depositing} onClose={() => setDepositing(null)} />}

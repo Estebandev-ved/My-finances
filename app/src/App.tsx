@@ -5,6 +5,7 @@ import { AuthGate } from './components/AuthGate'
 import { CelebrationHost } from './components/CelebrationHost'
 import { FlowHost } from './components/FlowHost'
 import { GameEffects } from './components/GameEffects'
+import { GiftHost } from './components/GiftHost'
 import { Layout } from './components/Layout'
 import { Splash } from './components/Splash'
 import { SubPage } from './components/SubPage'
@@ -16,6 +17,9 @@ import { CoolerPage } from './pages/Cooler'
 import { Movements } from './pages/Movements'
 import { NewTransaction } from './pages/NewTransaction'
 
+const MapPage = lazy(() => import('./pages/MapPage').then((m) => ({ default: m.MapPage })))
+const DuelPage = lazy(() => import('./pages/Duel').then((m) => ({ default: m.DuelPage })))
+const PredictPage = lazy(() => import('./pages/Predict').then((m) => ({ default: m.PredictPage })))
 const Savings = lazy(() => import('./pages/Savings').then((m) => ({ default: m.Savings })))
 const Admin = lazy(() => import('./pages/Admin').then((m) => ({ default: m.Admin })))
 const AchievementsPage = lazy(() => import('./pages/Achievements').then((m) => ({ default: m.AchievementsPage })))
@@ -81,10 +85,14 @@ export default function App() {
           <GameEffects />
           <FlowHost />
           <CelebrationHost />
+          <GiftHost />
           <Suspense fallback={null}>
           <Routes>
             <Route element={<Layout />}>
               <Route index element={<Home />} />
+              <Route path="mapa" element={<MapPage />} />
+              <Route path="mapa/duelo" element={<DuelPage />} />
+              <Route path="mapa/prediccion" element={<PredictPage />} />
               <Route path="movimientos" element={<Movements />} />
               <Route path="negocios" element={<BusinessPage />} />
               <Route path="ahorro" element={<Savings />} />

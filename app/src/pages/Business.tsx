@@ -244,7 +244,7 @@ function BusinessCard({ stat, delay, onEdit, onDaySale }: { stat: Stat; delay: n
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={week} margin={{ top: 4, right: 0, left: 0, bottom: 0 }}>
             <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: '#9a9aa5', fontSize: 10 }} />
-            <Bar dataKey="v" fill="#258374" radius={[5, 5, 0, 0]} minPointSize={2} />
+            <Bar dataKey="v" fill="var(--color-brand)" radius={[5, 5, 0, 0]} minPointSize={2} />
           </BarChart>
         </ResponsiveContainer>
       </div>

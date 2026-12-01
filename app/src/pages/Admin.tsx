@@ -60,7 +60,7 @@ function ago(ts?: Timestamp | null) {
   return `hace ${Math.round(min / 1440)} d`
 }
 
-const tooltipStyle = { background: '#1f1f25', border: '1px solid #2a2a32', borderRadius: 12, fontSize: 12 }
+const tooltipStyle = { background: 'var(--color-surface)', color: 'var(--color-ink)', border: '1px solid var(--color-line)', borderRadius: 12, fontSize: 12 }
 
 export function Admin() {
   const { isAdmin, isOwnerAdmin, user } = useAuth()
@@ -205,9 +205,9 @@ export function Admin() {
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={chartData} layout="vertical" margin={{ left: 0, right: 8 }}>
                       <XAxis type="number" hide />
-                      <YAxis type="category" dataKey="name" width={70} axisLine={false} tickLine={false} tick={{ fill: '#f5f5f7', fontSize: 12 }} />
-                      <Tooltip cursor={{ fill: '#ffffff10' }} contentStyle={tooltipStyle} formatter={(v) => formatCop(Number(v))} />
-                      <Bar dataKey="net" name="Patrimonio" fill="#e5253b" radius={[0, 6, 6, 0]} />
+                      <YAxis type="category" dataKey="name" width={70} axisLine={false} tickLine={false} tick={{ fill: 'var(--color-ink)', fontSize: 12 }} />
+                      <Tooltip cursor={{ fill: 'rgb(106 150 210 / 0.14)' }} contentStyle={tooltipStyle} formatter={(v) => formatCop(Number(v))} />
+                      <Bar dataKey="net" name="Patrimonio" fill="var(--color-brand)" radius={[0, 6, 6, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -218,13 +218,13 @@ export function Admin() {
                 <div className="mt-3 h-52">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={chartData} margin={{ left: -10, right: 4 }}>
-                      <CartesianGrid vertical={false} stroke="#2a2a32" />
-                      <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#9a9aa5', fontSize: 11 }} />
-                      <YAxis axisLine={false} tickLine={false} tickFormatter={short} tick={{ fill: '#9a9aa5', fontSize: 10 }} />
-                      <Tooltip cursor={{ fill: '#ffffff10' }} contentStyle={tooltipStyle} formatter={(v) => formatCop(Number(v))} />
+                      <CartesianGrid vertical={false} stroke="var(--color-line)" />
+                      <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: 'var(--color-muted)', fontSize: 11 }} />
+                      <YAxis axisLine={false} tickLine={false} tickFormatter={short} tick={{ fill: 'var(--color-muted)', fontSize: 10 }} />
+                      <Tooltip cursor={{ fill: 'rgb(106 150 210 / 0.14)' }} contentStyle={tooltipStyle} formatter={(v) => formatCop(Number(v))} />
                       <Legend wrapperStyle={{ fontSize: 11 }} />
-                      <Bar dataKey="ingresos" name="Ingresos" fill="#2dd4a0" radius={[4, 4, 0, 0]} />
-                      <Bar dataKey="gastos" name="Gastos" fill="#ff6b7a" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="ingresos" name="Ingresos" fill="var(--color-income)" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="gastos" name="Gastos" fill="var(--color-expense)" radius={[4, 4, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -238,14 +238,14 @@ export function Admin() {
                       <AreaChart data={combined} margin={{ left: 4, right: 4 }}>
                         <defs>
                           <linearGradient id="adm" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor="#e5253b" stopOpacity={0.5} />
-                            <stop offset="100%" stopColor="#e5253b" stopOpacity={0} />
+                            <stop offset="0%" stopColor="var(--color-brand)" stopOpacity={0.5} />
+                            <stop offset="100%" stopColor="var(--color-brand)" stopOpacity={0} />
                           </linearGradient>
                         </defs>
-                        <XAxis dataKey="d" axisLine={false} tickLine={false} tick={{ fill: '#9a9aa5', fontSize: 10 }} />
+                        <XAxis dataKey="d" axisLine={false} tickLine={false} tick={{ fill: 'var(--color-muted)', fontSize: 10 }} />
                         <YAxis hide domain={['dataMin', 'dataMax']} />
                         <Tooltip contentStyle={tooltipStyle} formatter={(v) => formatCop(Number(v))} />
-                        <Area type="monotone" dataKey="total" name="Total" stroke="#ff5468" strokeWidth={2} fill="url(#adm)" />
+                        <Area type="monotone" dataKey="total" name="Total" stroke="var(--color-brand)" strokeWidth={2} fill="url(#adm)" />
                       </AreaChart>
                     </ResponsiveContainer>
                   </div>

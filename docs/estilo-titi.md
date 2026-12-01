@@ -4,7 +4,7 @@ Tití es la mascota (mono tití cabeciblanco, de Colombia). Componente: `app/src
 Todo lo nuevo (personajes, íconos, escenas) sigue estas reglas para que se vea de la misma familia.
 
 ## Forma
-- Plano y redondeado: sin degradados, sin sombras difusas, sin contorno negro grueso.
+- Estilo ilustración con personalidad (a lo Duolingo): cabeza grande, ojos enormes con brillo, cejas que actúan, sombra de color en vez de contorno negro, sin degradados ni sombras difusas.
 - Cuerpos hechos de círculos y elipses; esquinas siempre redondeadas.
 - Una sombra suave en el piso (elipse al 12 % de opacidad) y nada más.
 - Los gestos van en la cara y en los brazos; el resto del cuerpo no cambia.
@@ -12,13 +12,13 @@ Todo lo nuevo (personajes, íconos, escenas) sigue estas reglas para que se vea 
 ## Paleta
 | Uso | Color |
 | --- | --- |
-| Pelo de Tití | `#7A5B4A` |
-| Cara y manos | `#EBCDAA` |
-| Cresta blanca | `#F6F1E7` |
-| Bufanda y detalles dorados | `#E3B341` |
-| Mejillas | `#F28B7A` |
-| Líneas de la cara | `#16201F` |
-| Verde de la app | `#258374` (marca), `#5FD3A5` (ingreso) |
+| Pelo de Tití | `#8A6450` (sombra `#664636`) |
+| Cara y manos | `#F0D2AC` |
+| Cresta blanca | `#FFF8EA` |
+| Bufanda y detalles maíz | `#F5B82E` (sombra `#C88F0F`) |
+| Mejillas y lengua | `#FF8F73` |
+| Líneas de la cara | `#1A1B2E` |
+| Marca de la app | `#3F51C9` (ultramar), `#F5B82E` (maíz), `#7FDC9A` (ingreso) |
 
 ## Ánimos de Tití (y cuándo se usa cada uno)
 | Ánimo | Cuándo |

@@ -524,7 +524,7 @@ async function loadReviews() {
         const canShow = r.publicOk && r.status !== 'approved'
         return `<div class="card" data-id="${esc(r.id)}">
           <span class="badge ${cls}">${label}</span>
-          <b style="margin-left:8px;color:#f5b301;letter-spacing:2px">${stars(r.stars)}</b>
+          <b style="margin-left:8px;color:#e8b04a;letter-spacing:2px">${stars(r.stars)}</b>
           <p style="margin:8px 0 4px">${r.text ? esc(r.text) : '<i>(sin texto)</i>'}</p>
           <p class="sub" style="margin:0">${esc(r.name)} · ${publicTxt}</p>
           <div class="actions">
@@ -574,7 +574,7 @@ const fail = (e) => {
     box = document.createElement('div')
     box.id = 'fatal'
     box.setAttribute('role', 'alert')
-    box.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:99;background:#3a1218;color:#ffd7dc;border:1px solid #ff6b7a;border-radius:12px;padding:12px 14px;font:14px system-ui'
+    box.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:99;background:#fdecea;color:#8a2c20;border:1px solid #c8402f;border-radius:12px;padding:12px 14px;font:14px system-ui'
     document.body.append(box)
   }
   box.textContent = `Algo falló en el panel: ${e?.message ?? e}. Recarga con Ctrl + Shift + R.`

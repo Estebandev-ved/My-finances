@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import { Area, AreaChart, Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { aggregateUsage, hourLabel, SCREEN_NAMES, WEEKDAYS, type Risk, type UsageRow } from '../lib/usageReport'
 
-const tooltipStyle = { background: '#1f1f25', border: '1px solid #2a2a32', borderRadius: 12, fontSize: 12 }
+const tooltipStyle = { background: 'var(--color-surface)', color: 'var(--color-ink)', border: '1px solid var(--color-line)', borderRadius: 12, fontSize: 12 }
 const RISK_STYLE: Record<Risk, string> = { alto: 'bg-expense/15 text-expense', medio: 'bg-warn/15 text-warn', bajo: 'bg-income/15 text-income' }
 const SHORT_DAYS = ['D', 'L', 'M', 'X', 'J', 'V', 'S']
 
@@ -41,12 +41,12 @@ export function AdminUsage({ rows }: { rows: UsageRow[] }) {
           <div className="mt-2 h-36" role="img" aria-label="Minutos de uso por hora del día">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={r.hours.map((m, h) => ({ h, m }))} margin={{ left: -24, right: 0 }}>
-                <XAxis dataKey="h" axisLine={false} tickLine={false} interval={2} tickFormatter={(h) => String(h)} tick={{ fill: '#9a9aa5', fontSize: 10 }} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fill: '#9a9aa5', fontSize: 10 }} />
-                <Tooltip cursor={{ fill: '#ffffff10' }} contentStyle={tooltipStyle} labelFormatter={(h) => hourLabel(Number(h))} formatter={(v) => [`${v} min`, 'Uso']} />
+                <XAxis dataKey="h" axisLine={false} tickLine={false} interval={2} tickFormatter={(h) => String(h)} tick={{ fill: 'var(--color-muted)', fontSize: 10 }} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fill: 'var(--color-muted)', fontSize: 10 }} />
+                <Tooltip cursor={{ fill: 'rgb(106 150 210 / 0.14)' }} contentStyle={tooltipStyle} labelFormatter={(h) => hourLabel(Number(h))} formatter={(v) => [`${v} min`, 'Uso']} />
                 <Bar dataKey="m" radius={[3, 3, 0, 0]}>
                   {r.hours.map((_, h) => (
-                    <Cell key={h} fill={h === r.peakHour ? '#3fa796' : '#2c5f57'} />
+                    <Cell key={h} fill={h === r.peakHour ? 'var(--color-brand)' : 'var(--color-sky)'} />
                   ))}
                 </Bar>
               </BarChart>
@@ -65,10 +65,10 @@ export function AdminUsage({ rows }: { rows: UsageRow[] }) {
           <div className="mt-2 h-28" role="img" aria-label="Minutos de uso por día de la semana">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={r.week.map((m, d) => ({ d: SHORT_DAYS[d], m }))} margin={{ left: -24, right: 0 }}>
-                <XAxis dataKey="d" axisLine={false} tickLine={false} tick={{ fill: '#9a9aa5', fontSize: 11 }} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fill: '#9a9aa5', fontSize: 10 }} />
-                <Tooltip cursor={{ fill: '#ffffff10' }} contentStyle={tooltipStyle} formatter={(v) => [`${v} min`, 'Uso']} />
-                <Bar dataKey="m" fill="#2c5f57" radius={[3, 3, 0, 0]} />
+                <XAxis dataKey="d" axisLine={false} tickLine={false} tick={{ fill: 'var(--color-muted)', fontSize: 11 }} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fill: 'var(--color-muted)', fontSize: 10 }} />
+                <Tooltip cursor={{ fill: 'rgb(106 150 210 / 0.14)' }} contentStyle={tooltipStyle} formatter={(v) => [`${v} min`, 'Uso']} />
+                <Bar dataKey="m" fill="var(--color-sky)" radius={[3, 3, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -79,14 +79,14 @@ export function AdminUsage({ rows }: { rows: UsageRow[] }) {
               <AreaChart data={r.trend} margin={{ left: -24, right: 4 }}>
                 <defs>
                   <linearGradient id="usg" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#3fa796" stopOpacity={0.5} />
-                    <stop offset="100%" stopColor="#3fa796" stopOpacity={0} />
+                    <stop offset="0%" stopColor="var(--color-brand)" stopOpacity={0.5} />
+                    <stop offset="100%" stopColor="var(--color-brand)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <XAxis dataKey="d" hide />
-                <YAxis axisLine={false} tickLine={false} tick={{ fill: '#9a9aa5', fontSize: 10 }} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fill: 'var(--color-muted)', fontSize: 10 }} />
                 <Tooltip contentStyle={tooltipStyle} labelFormatter={(d) => `Hace ${13 - Number(d)} días`} formatter={(v) => [`${v} min`, 'Promedio']} />
-                <Area type="monotone" dataKey="m" stroke="#3fa796" strokeWidth={2} fill="url(#usg)" />
+                <Area type="monotone" dataKey="m" stroke="var(--color-brand)" strokeWidth={2} fill="url(#usg)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>

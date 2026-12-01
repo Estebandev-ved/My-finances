@@ -56,7 +56,7 @@ export function Splash({ onDone }: { onDone: () => void }) {
       </div>
 
       <div className="sc-ground absolute inset-x-0 bottom-[22dvh] h-1.5" aria-hidden="true" />
-      <div className="absolute inset-x-0 bottom-0 h-[22dvh] border-t-4 border-[#0B0B0D] bg-elevated" aria-hidden="true" />
+      <div className="absolute inset-x-0 bottom-0 h-[22dvh] border-t border-line bg-elevated" aria-hidden="true" />
 
       <div className="absolute inset-x-0 flex flex-col items-center" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 3dvh)' }}>
         <div className="flex gap-2" aria-hidden="true">

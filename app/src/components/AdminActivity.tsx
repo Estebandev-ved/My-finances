@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { activityReport, type ActivityRow } from '../lib/activity'
 
-const tooltipStyle = { background: '#1f1f25', border: '1px solid #2a2a32', borderRadius: 12, fontSize: 12 }
+const tooltipStyle = { background: 'var(--color-surface)', color: 'var(--color-ink)', border: '1px solid var(--color-line)', borderRadius: 12, fontSize: 12 }
 const pct = (n: number, total: number) => (total ? `${Math.round((n / total) * 100)}%` : '—')
 
 /** Actividad de todas las cuentas (sin mirar cifras ni tiempo de uso): quién entra, quién vuelve y quién se aleja. */
@@ -46,9 +46,9 @@ export function AdminActivity({ rows }: { rows: ActivityRow[] }) {
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={r.signups14.map((n, d) => ({ d, n }))} margin={{ left: -30, right: 0 }}>
             <XAxis dataKey="d" hide />
-            <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fill: '#9a9aa5', fontSize: 10 }} />
-            <Tooltip cursor={{ fill: '#ffffff10' }} contentStyle={tooltipStyle} labelFormatter={(d) => (13 - Number(d) === 0 ? 'Hoy' : `Hace ${13 - Number(d)} días`)} formatter={(v) => [String(v), 'Registros']} />
-            <Bar dataKey="n" fill="#3fa796" radius={[3, 3, 0, 0]} />
+            <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fill: 'var(--color-muted)', fontSize: 10 }} />
+            <Tooltip cursor={{ fill: 'rgb(106 150 210 / 0.14)' }} contentStyle={tooltipStyle} labelFormatter={(d) => (13 - Number(d) === 0 ? 'Hoy' : `Hace ${13 - Number(d)} días`)} formatter={(v) => [String(v), 'Registros']} />
+            <Bar dataKey="n" fill="var(--color-brand)" radius={[3, 3, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>

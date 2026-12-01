@@ -46,6 +46,21 @@
         "-c-1"
       ],
       "port": 5181
+    },
+    {
+      "name": "myfinance-contenido",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "--yes",
+        "http-server",
+        "web-contenido",
+        "-p",
+        "5182",
+        "-a",
+        "127.0.0.1",
+        "-c-1"
+      ],
+      "port": 5182
     }
   ]
 }

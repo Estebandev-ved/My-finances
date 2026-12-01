@@ -9,6 +9,7 @@ Se lee **al empezar** y se actualiza **al terminar cada tarea**. Lo más nuevo v
 - Publicar (pedir OK al usuario): `npm run build && npx firebase-tools deploy --only hosting,firestore:rules --project myfinance-gr23`.
 - Cada publicación: entrada nueva ARRIBA en `app/src/lib/changelog.ts`.
 - Moneda de regalo: token en Solana (pump.fun), mint `3QfZ8jdK62Yvk96invSfUazL3uMrg2Z2HdysKhX3pump`. Preórdenes en `coinPreorders/{uid}`.
+- Sitio de contenido (calendario de videos): https://myfinance-contenido.web.app (carpeta `web-contenido/`).
 - Pendiente de decidir por el usuario: correo a fundadores (se envía desde el panel Admin → correos; texto en la sesión del 30 oct).
 
 ## Pendientes (marcar al cerrar)
@@ -22,6 +23,10 @@ Se lee **al empezar** y se actualiza **al terminar cada tarea**. Lo más nuevo v
 - [ ] Planes de pago para Google Play (propuesta 2026-11-24 en el Registro; falta decisión del usuario: ¿lanzar gratis 4–6 semanas y activar Plus después?). Sin infraestructura de cobro todavía.
 
 ## Registro
+### 2026-11-30 (sitio de contenido para videos: PUBLICADO en https://myfinance-contenido.web.app con OK; verificado 200, `noindex` activo; app y web siguen 200)
+- Nuevo `web-contenido/` (sitio estático, `noindex`): calendario de 27 videos del 1 dic 2026 al 30 ene 2027 (mar/jue/sáb 7 p. m.), cada uno con gancho, guion, qué grabar, hashtags, estado guardado en el navegador, copiar texto y exportar a calendario (.ics). Basado en `contenido/ideas-tiktok.md` + temporada (prima, novenas, cuesta de enero, matrícula).
+- `firebase.json` apunta a un sitio NUEVO `myfinance-contenido` (→ myfinance-contenido.web.app) dentro de `myfinance-gr23`; sitio creado el 2026-11-30. Para volver a publicar (pedir OK): `npx firebase-tools hosting:sites:create …` ya NO hace falta; solo `cd web-contenido && npx firebase-tools deploy --only hosting --project myfinance-gr23`. Vista previa local: `myfinance-contenido` en `.claude/launch.json` (puerto 5182).
+- Rediseño ejecutivo del sitio (PUBLICADO con OK el 2026-11-30, verificado 200 + noindex): franja azul tinta con la próxima publicación, agenda por mes con fechas grandes en serif (Source Serif 4 + IBM Plex Sans de Google Fonts), estado como control segmentado, guías en 3 columnas; sin Tití ni mayúsculas. Claro y oscuro revisados en escritorio y celular.
 ### 2026-11-30 (transiciones y gestos móviles, SIN publicar)
 - Cambio de pantalla con dirección: adelante entra por la derecha, atrás por la izquierda, entre pestañas según su orden (`lib/navDirection.ts` + prueba, `Layout.tsx`, clases `page-forward/back` en `index.css`; apagadas con reducir movimiento).
 - `Sheet.tsx`: barrita arriba; arrastrar barrita/título hacia abajo cierra (>110 px o tirón >50 px), si no vuelve a su sitio.

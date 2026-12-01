@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Myfinance · Calendario editorial</title>
+<meta name="theme-color" content="#14233A">
+<link rel="icon" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#14233A;--paper:#F5F7FA;--surface:#FFFFFF;--slate:#5B6B80;--rule:#DCE3EC;--steel:#2A5EA8;--brass:#8C6D33;
+  --band:#14233A;--band-ink:#EEF2F7;--band-muted:#A9B6C8;--band-rule:#2A3D58;
+  --serif:"Source Serif 4",Georgia,"Times New Roman",serif;--sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --ink:#E7EDF5;--paper:#0F1A2A;--surface:#152338;--slate:#93A3B8;--rule:#263852;--steel:#86B0EA;--brass:#C9A86A;
+  --band:#0A1320;--band-ink:#EEF2F7;--band-muted:#93A3B8;--band-rule:#22344D;
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.6 var(--sans)}
+.wrap{max-width:880px;margin:0 auto;padding:0 24px}
+a{color:var(--steel)}
+:focus-visible{outline:2px solid var(--steel);outline-offset:2px;border-radius:4px}
+
+/* Encabezado */
+.top{background:var(--band);color:var(--band-ink);border-bottom:1px solid var(--band-rule)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;min-height:60px}
+.brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font-weight:600;letter-spacing:.01em}
+.brand img{width:26px;height:26px}
+.brand span{color:var(--band-muted);font-weight:400}
+.top a.link{color:var(--band-ink);font-size:.9rem;text-decoration:none;border:1px solid var(--band-rule);padding:8px 14px;border-radius:8px}
+.top a.link:hover{border-color:var(--band-muted)}
+
+/* Informe: próxima publicación */
+.brief{background:var(--band);color:var(--band-ink);padding:44px 0 40px}
+.brief .when{margin:0;color:var(--band-muted);font-size:.95rem}
+.brief h1{font:600 clamp(2rem,5.4vw,3.1rem)/1.1 var(--serif);margin:8px 0 14px;letter-spacing:-.01em;max-width:20ch}
+.brief .hook{margin:0 0 22px;font:400 1.15rem/1.5 var(--serif);font-style:italic;color:var(--band-ink);max-width:46ch;opacity:.92}
+.brief .act{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:8px;font:500 .9rem var(--sans);cursor:pointer;text-decoration:none;border:1px solid var(--rule);background:var(--surface);color:var(--ink)}
+.btn:hover{border-color:var(--slate)}
+.brief .btn{background:var(--band-ink);color:var(--band);border-color:transparent}
+.brief .btn.ghost{background:transparent;color:var(--band-ink);border-color:var(--band-rule)}
+.figures{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:0;margin-top:32px;border-top:1px solid var(--band-rule);padding-top:18px}
+.figures div{padding-right:36px;margin-right:36px;border-right:1px solid var(--band-rule)}
+.figures div:last-child{border:0;margin:0;padding:0}
+.figures b{display:block;font:600 1.9rem/1 var(--serif)}
+.figures span{font-size:.85rem;color:var(--band-muted)}
+
+/* Agenda */
+main{padding:12px 0 40px}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin:30px 0 8px;padding-bottom:14px;border-bottom:1px solid var(--rule)}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{font:500 .88rem var(--sans);color:var(--slate);background:none;border:0;padding:9px 14px;cursor:pointer;min-height:40px}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.tools .btn{margin-left:auto}
+.month{font:600 1.7rem/1.2 var(--serif);margin:40px 0 4px}
+.month small{font:400 .9rem var(--sans);color:var(--slate);margin-left:10px}
+.week{color:var(--slate);font-size:.85rem;margin:22px 0 0;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+.v{display:grid;grid-template-columns:76px 1fr;gap:20px;padding:22px 0;border-bottom:1px solid var(--rule)}
+.v.done .body-top{opacity:.55}
+.date{text-align:left}
+.date b{display:block;font:400 2.6rem/1 var(--serif);font-variant-numeric:lining-nums}
+.date span{display:block;color:var(--slate);font-size:.85rem;margin-top:4px}
+.v.is-next .date b{color:var(--steel)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.84rem;color:var(--slate);margin-bottom:4px}
+.meta .season{color:var(--brass);font-weight:500}
+.meta .next{color:var(--steel);font-weight:600}
+.v h3{font:600 1.28rem/1.3 var(--serif);margin:0 0 6px}
+.v .hook{margin:0;color:var(--slate);font-family:var(--serif);font-style:italic;font-size:1.02rem}
+details{margin-top:12px}
+summary{cursor:pointer;font-weight:500;font-size:.9rem;color:var(--steel);list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:32px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";display:inline-block;width:1em;font-weight:600}
+details[open] summary::before{content:"–"}
+.script{display:grid;gap:18px;margin-top:10px;padding:18px 20px;background:var(--surface);border:1px solid var(--rule);border-radius:10px}
+@media(min-width:720px){.script{grid-template-columns:1.4fr 1fr}}
+.script h4{font:600 .9rem var(--sans);margin:0 0 6px}
+.script ol{margin:0;padding-left:20px}
+.script li{margin:4px 0}
+.script p{margin:0 0 14px;font-size:.93rem}
+.tags{color:var(--slate);font-size:.86rem}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:14px}
+.status button{padding:7px 12px;min-height:36px;font-size:.84rem}
+.status button[aria-pressed=true][data-s=pub]{background:var(--steel);color:#fff}
+.empty{color:var(--slate);padding:24px 0}
+
+/* Guías */
+.guides{display:grid;gap:28px;margin-top:56px;padding-top:28px;border-top:2px solid var(--ink)}
+@media(min-width:760px){.guides{grid-template-columns:repeat(3,1fr);gap:36px}}
+.guides h2{font:600 1.3rem/1.25 var(--serif);margin:0 0 10px}
+.guides ol,.guides ul{margin:0;padding-left:18px;font-size:.93rem;color:var(--ink)}
+.guides li{margin:7px 0}
+.principles{margin:28px 0 0;padding:20px 22px;border:1px solid var(--rule);border-radius:10px;background:var(--surface);display:grid;gap:14px}
+@media(min-width:720px){.principles{grid-template-columns:repeat(3,1fr)}}
+.principles p{margin:0;font-size:.92rem;color:var(--slate)}
+.principles b{display:block;color:var(--ink);font:600 1rem var(--serif);margin-bottom:2px}
+footer{color:var(--slate);font-size:.84rem;padding:36px 0 56px;border-top:1px solid var(--rule);margin-top:48px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,8px);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:8px;font-size:.9rem;opacity:0;transition:opacity .18s,transform .18s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:560px){
+  .wrap{padding:0 18px}
+  .v{grid-template-columns:54px 1fr;gap:14px}
+  .date b{font-size:2rem}
+  .figures div{padding-right:20px;margin-right:20px}
+  .tools .btn{margin-left:0}
+  .brand span{display:none}
+  .top a.link{white-space:nowrap}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#"><img src="favicon.svg" alt="">Myfinance <span>Calendario editorial</span></a>
+  <a class="link" href="https://myfinance-gr23.web.app" target="_blank" rel="noopener">Abrir la app</a>
+</div></header>
+
+<section class="brief" aria-labelledby="next-title"><div class="wrap" id="next"></div></section>
+
+<main class="wrap">
+  <div class="principles">
+    <p><b>Un consejo, una cifra</b>Un solo tema por video, con un número concreto, en menos de 30 segundos.</p>
+    <p><b>El gancho decide</b>La primera frase aparece como texto en pantalla durante los dos primeros segundos.</p>
+    <p><b>El mismo cierre siempre</b>“Anota tus gastos jugando con Myfinance. Link en mi perfil.”</p>
+  </div>
+
+  <div class="tools">
+    <div class="seg" role="group" aria-label="Filtrar videos">
+      <button data-f="all" aria-pressed="true">Todos</button>
+      <button data-f="2026-12" aria-pressed="false">Diciembre</button>
+      <button data-f="2027-01" aria-pressed="false">Enero</button>
+      <button data-f="todo" aria-pressed="false">Pendientes</button>
+    </div>
+    <button class="btn" id="ics">Agregar a mi calendario</button>
+  </div>
+  <div id="list"></div>
+
+  <section class="guides">
+    <div>
+      <h2>Producción</h2>
+      <ol>
+        <li>Celular en vertical, a la altura de los ojos, con la luz de una ventana de frente.</li>
+        <li>Graba cada frase del guion por separado; si fallas, repites solo esa.</li>
+        <li>Para mostrar la app, graba la pantalla con el saldo oculto o con montos de ejemplo.</li>
+        <li>En CapCut: subtítulos automáticos y el gancho como texto en el primer segundo.</li>
+        <li>Graba los tres videos de la semana el domingo.</li>
+      </ol>
+    </div>
+    <div>
+      <h2>Medición semanal</h2>
+      <ul>
+        <li><b>Retención:</b> qué parte de la audiencia ve el video completo.</li>
+        <li><b>Registros:</b> cuentas nuevas el día de cada video (Admin, Actividad).</li>
+        <li><b>Comentarios:</b> la pregunta más repetida es el siguiente video.</li>
+        <li>Si un formato rinde el doble que los demás, repítelo la semana siguiente.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Cumplimiento</h2>
+      <ul>
+        <li>Es educación financiera, no asesoría: sin promesas de rentabilidad ni productos concretos.</li>
+        <li>Nunca muestres datos reales sin tapar montos, nombres y números de cuenta.</li>
+        <li>Las cifras de los guiones son ejemplos; preséntalas como tal.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>Documento interno del equipo Myfinance. No aparece en buscadores. El estado de cada video se guarda en este navegador.</footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const CTA = 'Anota tus gastos jugando con Myfinance. Link en mi perfil.'
+const BASE_TAGS = '#finanzaspersonales #ahorro #colombia #myfinance'
+// fecha (AAAA-MM-DD), formato, temporada (opcional), título, gancho, guion, qué grabar, hashtags extra
+const V = [
+  ['2026-12-01','Cara a cámara','Prima','¿Ya sabes qué vas a hacer con la prima?','La prima llega una vez al año… y se va en una semana.',
+    ['Antes de que llegue, decide a dónde va cada peso.','Por ejemplo: 50% deudas o imprevistos, 30% una meta, 20% para darte gusto sin culpa.','En Myfinance anotas la prima como ingreso y la repartes en bolsillos en un toque.'],
+    'Tu cara + grabación de pantalla anotando el ingreso “Prima” y el reparto.','#prima #diciembre'],
+  ['2026-12-03','Cara a cámara','','El tinto que te cuesta más de $1.200.000 al año','No es el tinto. Es que no sabes cuántos tintos tienes.',
+    ['Un tinto de $3.500 al día, por 365 días, son casi $1.300.000.','A eso se le llama gasto hormiga: pequeño, diario, invisible.','Anótalos una semana y vas a ver el total. En Myfinance te avisa cuáles son.'],
+    'Un tinto en la mano, la cuenta en texto grande en pantalla.','#gastoshormiga'],
+  ['2026-12-05','Solo pantalla + música','','Mira cómo se mueve tu plata','(Sin voz) Texto: “Así se ve pasar plata de una cuenta a otra”.',
+    ['Graba un traslado entre cuentas con la animación de monedas.','Luego anota un gasto y muestra cómo baja el saldo.','Texto final: “¿Tú sabes dónde está tu plata?”'],
+    'Grabación de pantalla, 10–15 segundos, música en tendencia.','#app #ahorro'],
+  ['2026-12-08','Cara a cámara','Amigo secreto','Amigo secreto sin quebrarte','Diciembre no te quiebra. Te quiebran los 6 amigos secretos.',
+    ['Antes de comprar, suma cuántos regalos tienes que dar.','Ponle un tope a todo diciembre, no a cada regalo.','Crea un bolsillo “Regalos” y anota cada compra: cuando se acaba, se acaba.'],
+    'Lista de regalos en papel y luego el bolsillo en la app.','#amigosecreto #navidad'],
+  ['2026-12-10','Cara a cámara','','Págate primero a ti','El error: ahorrar lo que sobra. Nunca sobra.',
+    ['El día que te llega la plata, separa primero tu ahorro (por ejemplo el 10%).','Después pagas lo demás.','En Myfinance lo apartas en un bolsillo de ahorro apenas anotas el ingreso.'],
+    'Cara a cámara; muestra el bolsillo de ahorro al final.','#ahorro'],
+  ['2026-12-12','Pantalla + voz','','Mi avatar de [profesión]','Hice mi avatar de… ¿adivinas qué?',
+    ['Crea un avatar de una profesión (doctora, domiciliario, ingeniero…).','Muestra cómo cambia con la ropa y los accesorios.','Pregunta: “¿Qué profesión hago en el próximo?” (genera comentarios).'],
+    'Grabación del editor de avatar.','#avatar #profesiones'],
+  ['2026-12-15','Cara a cámara','Quincena','Llegó la quincena: haz esto en 2 minutos','Antes de gastar un peso de la quincena, haz esto.',
+    ['1. Anota el ingreso.','2. Separa tu ahorro.','3. Aparta lo fijo (arriendo, transporte, celular).','Lo que queda es tuyo, sin culpa.'],
+    'Cara + pantalla con los 3 pasos en la app.','#quincena'],
+  ['2026-12-17','Cara a cámara','Rebusque','Gano distinto cada mes, ¿cómo presupuesto?','Si tu plata llega cuando llega, el presupuesto normal no sirve.',
+    ['No presupuestes por mes: reparte por porcentaje cada vez que entra plata.','Por ejemplo: 60% necesidades, 20% ahorro, 20% gustos.','Myfinance reparte así cada ingreso, sea grande o pequeño.'],
+    'Cara a cámara; ejemplo con dos ingresos distintos.','#ingresosvariables #rebusque'],
+  ['2026-12-19','Reto','Novenas','¿Cuánto se va en novenas?','Voy a anotar todo lo que gaste en novenas. Hasta el 24.',
+    ['Explica el reto: anotar cada gasto de comida, regalos y transporte de las novenas.','Invita a hacerlo contigo en comentarios.','El 26 publicas el resultado.'],
+    'Cara + ejemplo de un gasto anotado.','#novenas #reto'],
+  ['2026-12-22','Cara a cámara','','Así se ve una estafa de inversión','Si te prometen duplicar tu plata en diciembre, lee esto.',
+    ['Rentabilidad alta, “segura” y rápida: las tres juntas no existen.','Presión para decidir ya y premios por traer amigos: señal de alerta.','Verifica siempre si la entidad está vigilada por la Superfinanciera.'],
+    'Cara a cámara, las 3 señales en texto.','#estafas #cuidatuplata'],
+  ['2026-12-23','Pantalla + voz','','Anota tus gastos sin escribir','10 segundos contra 2 minutos.',
+    ['Copia el mensaje que te manda el banco.','En Myfinance toca “Pegar”: el gasto se anota solo.','Antes y después en pantalla dividida.'],
+    'Grabación de pantalla (con un mensaje de ejemplo, no real).','#productividad'],
+  ['2026-12-26','Resultado','Navidad','¿Cuánto gasté en Navidad? Resultado del reto','Hice el reto de anotar todo en novenas. Este es el total.',
+    ['Muestra el total y la categoría que más se llevó.','Lo que te sorprendió.','Pregunta: “¿Cuánto crees que gastaste tú?”'],
+    'Pantalla del resumen de gastos (montos tapados o de ejemplo).','#navidad #reto'],
+  ['2026-12-29','Cara a cámara','Cuotas','La cuota baja que sale carísima','Lo que compraste a cuotas en diciembre llega en enero.',
+    ['No mires solo la cuota: mira la tasa efectiva anual (E.A.).','Ejemplo: un celular a 24 cuotas puede costar mucho más que su precio.','Anota tus cuotas en Myfinance para ver cuánto debes en total.'],
+    'Cara a cámara; cifra de ejemplo en pantalla.','#credito #cuotas'],
+  ['2026-12-31','Cara a cámara','Año nuevo','Un propósito de plata que sí vas a cumplir','“Ahorrar más” no es un propósito. Esto sí.',
+    ['El propósito: anotar todo lo que gastas durante enero.','Es pequeño, medible y te enseña más que cualquier presupuesto.','Arranco el reto de 7 días el 2 de enero: hazlo conmigo.'],
+    'Cara a cámara, ambiente de fin de año.','#añonuevo #propositos'],
+  ['2027-01-02','Serie: reto 7 días','Año nuevo','Reto 7 días anotando todo · Día 1','Día 1 de anotar cada peso que gasto. Vamos.',
+    ['Cuenta las reglas: anotar todo, sin juzgarte.','Muestra tu primer gasto anotado y la racha en 1.','Pide que comenten “Día 1” si se unen.'],
+    'Cara + pantalla con la racha.','#reto7dias'],
+  ['2027-01-05','Serie: reto 7 días','','Reto 7 días · Día 4: lo que descubrí','Llevo 4 días anotando y ya encontré una fuga.',
+    ['Cuenta una cosa que no sabías de tus gastos.','Muestra la racha y las insignias que ganaste.','“Faltan 3 días.”'],
+    'Cara + pantalla de la racha e insignias.','#reto7dias'],
+  ['2027-01-07','Cara a cámara','Cuesta de enero','Cómo sobrevivir la cuesta de enero','Enero es el mes más largo del año. Así se acorta.',
+    ['Lista lo fijo de enero: arriendo, matrícula, SOAT, deudas de diciembre.','Paga primero lo que tiene fecha.','Lo que queda, repártelo por semanas, no por mes.'],
+    'Cara a cámara; lista en pantalla.','#cuestadeenero'],
+  ['2027-01-09','Serie: reto 7 días','','Reto 7 días · Resultado final','7 días anotando todo. Esto cambió.',
+    ['Total de la semana y la categoría número 1.','Tu nivel, racha e insignias.','Reta a tus seguidores a hacer el suyo.'],
+    'Cara + resumen en la app (montos tapados).','#reto7dias'],
+  ['2027-01-12','Cara a cámara','','$100.000 al mes durante 5 años','Pon $100.000 al mes y mira en qué se convierten.',
+    ['En 5 años aportas $6 millones.','Con interés compuesto podrías tener alrededor de $7,6 millones (por ejemplo, a una tasa de referencia).','El tiempo hace más que el monto: empieza pequeño, pero empieza.'],
+    'Cara + la cuenta en pantalla (simulador de la app).','#interescompuesto'],
+  ['2027-01-14','Cara a cámara','','Tu fondo de imprevistos en 3 pasos','Si se te daña el celular mañana, ¿de dónde sale la plata?',
+    ['Paso 1: junta una semana de gastos.','Paso 2: llega a un mes.','Paso 3: apunta a 3 meses. Ponlo en un bolsillo que no toques.'],
+    'Cara a cámara; los 3 pasos en texto.','#fondodeemergencia'],
+  ['2027-01-16','Cara a cámara','Reto 52 semanas','El reto de 52 semanas, versión realista','$1.000 la primera semana, $2.000 la segunda… ¿cuánto juntas?',
+    ['Si cada semana ahorras $1.000 más que la anterior, al final del año juntas $1.378.000.','Truco: si diciembre te aprieta, hazlo al revés (empieza con $52.000).','Crea la meta en Myfinance y marca cada semana.'],
+    'Cara + la meta creada en la app.','#reto52semanas'],
+  ['2027-01-19','Cara a cámara','','Cómo salir de deudas: método avalancha','Tengo 3 deudas. ¿Cuál pago primero?',
+    ['Lista tus deudas con su tasa.','Paga el mínimo en todas.','Todo lo extra va a la de tasa más alta. Cuando acabas una, sigues con la siguiente.'],
+    'Cara a cámara; tabla de ejemplo.','#deudas'],
+  ['2027-01-21','Cara a cámara','Regreso a clases','Matrícula y útiles sin endeudarte','La matrícula no es una sorpresa: tiene fecha.',
+    ['Crea una meta con la fecha de pago.','La app te dice cuánto separar cada semana para llegar.','Si no llegas, pregunta por pago a cuotas sin interés en tu universidad antes de usar tarjeta.'],
+    'Cara + meta con fecha en la app (Cerdito Meta).','#universidad #matricula'],
+  ['2027-01-23','Pantalla + voz','','Tití me regaña (con cariño)','Mi app tiene un mico que se preocupa cuando no anoto.',
+    ['Muestra a Tití en sus estados: feliz, preocupado, dormido.','Explica que reacciona a tu racha.','“¿Le pongo otro nombre?” (comentarios).'],
+    'Grabación de pantalla de Tití en Inicio.','#mascota #app'],
+  ['2027-01-26','Cara a cámara','','3 errores con la plata a los 20','Cometí los 3. No los cometas tú.',
+    ['1. No saber en qué se va (gastos hormiga).','2. No tener fondo de imprevistos.','3. Comprar todo a cuotas.'],
+    'Cara a cámara, un error por corte.','#finanzasjovenes'],
+  ['2027-01-28','Respuesta a comentario','','Respondo la pregunta que más me hicieron','(Usa la función “responder comentario con video”).',
+    ['Elige la pregunta más repetida del mes.','Respóndela en 3 frases.','Cierra invitando a dejar la siguiente pregunta.'],
+    'Cara a cámara con el comentario en pantalla.','#preguntas'],
+  ['2027-01-30','Resultado','','Mi primer mes con Myfinance','Un mes anotando todo. Números reales (tapados).',
+    ['Qué cambió en tu forma de gastar.','La racha más larga y el nivel que alcanzaste.','Invita a empezar el mes que viene.'],
+    'Cara + resumen del mes en la app.','#resultados'],
+]
+const DAYS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado']
+const MONTHS = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre']
+const KEY = 'myfinance-contenido:estado'
+let state = {}
+try { state = JSON.parse(localStorage.getItem(KEY) || '{}') } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)) } catch {} }
+const parse = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d) }
+const today = new Date(); today.setHours(0, 0, 0, 0)
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+const caption = (v) => `${v[3]}\n\n${CTA}\n\n${BASE_TAGS} ${v[7]}`
+const STATES = [['todo', 'Pendiente'], ['rec', 'Grabado'], ['pub', 'Publicado']]
+let filter = 'all'
+
+function weekLabel(d) {
+  const mon = new Date(d); mon.setDate(d.getDate() - ((d.getDay() + 6) % 7))
+  const sun = new Date(mon); sun.setDate(mon.getDate() + 6)
+  return mon.getMonth() === sun.getMonth()
+    ? `Semana del ${mon.getDate()} al ${sun.getDate()} de ${MONTHS[mon.getMonth()]}`
+    : `Semana del ${mon.getDate()} de ${MONTHS[mon.getMonth()]} al ${sun.getDate()} de ${MONTHS[sun.getMonth()]}`
+}
+
+function render() {
+  const next = V.find((v) => parse(v[0]) >= today && state[v[0]] !== 'pub')
+  let html = '', lastMonth = '', lastWeek = ''
+  V.forEach((v) => {
+    const st = state[v[0]] || 'todo'
+    if (filter === 'todo' && st === 'pub') return
+    if (filter !== 'all' && filter !== 'todo' && !v[0].startsWith(filter)) return
+    const d = parse(v[0])
+    const mk = v[0].slice(0, 7)
+    if (mk !== lastMonth) {
+      const n = V.filter((x) => x[0].startsWith(mk)).length
+      html += `<h2 class="month">${MONTHS[d.getMonth()][0].toUpperCase() + MONTHS[d.getMonth()].slice(1)} ${d.getFullYear()}<small>${n} videos</small></h2>`
+      lastMonth = mk; lastWeek = ''
+    }
+    const wk = weekLabel(d)
+    if (wk !== lastWeek) { html += `<p class="week">${wk}</p>`; lastWeek = wk }
+    const isNext = next === v
+    html += `<article class="v${isNext ? ' is-next' : ''}${st === 'pub' ? ' done' : ''}" id="v-${v[0]}">
+      <div class="date"><b>${d.getDate()}</b><span>${DAYS[d.getDay()]}</span></div>
+      <div>
+        <div class="body-top">
+          <div class="meta">${isNext ? '<span class="next">Próximo</span>' : ''}<span>${esc(v[1])}</span>${v[2] ? `<span class="season">${esc(v[2])}</span>` : ''}<span>7:00 p. m.</span></div>
+          <h3>${esc(v[3])}</h3>
+          <p class="hook">“${esc(v[4])}”</p>
+        </div>
+        <details${isNext ? ' open' : ''}><summary>Guion y producción</summary>
+          <div class="script">
+            <div><h4>Guion</h4><ol>${v[5].map((l) => `<li>${esc(l)}</li>`).join('')}<li>${esc(CTA)}</li></ol></div>
+            <div><h4>Qué grabar</h4><p>${esc(v[6])}</p><h4>Hashtags</h4><p class="tags">${esc(BASE_TAGS + ' ' + v[7])}</p></div>
+          </div>
+        </details>
+        <div class="row">
+          <div class="seg status" role="group" aria-label="Estado del video">${STATES.map(([k, l]) => `<button data-id="${v[0]}" data-s="${k}" aria-pressed="${st === k}">${l}</button>`).join('')}</div>
+          <button class="btn" data-copy="${v[0]}">Copiar texto de publicación</button>
+        </div>
+      </div></article>`
+  })
+  document.getElementById('list').innerHTML = html || '<p class="empty">No quedan videos pendientes con este filtro.</p>'
+
+  const vals = V.map((v) => state[v[0]] || 'todo')
+  const rec = vals.filter((s) => s !== 'todo').length
+  const pub = vals.filter((s) => s === 'pub').length
+  const figures = `<div class="figures"><div><b>${V.length}</b><span>en el plan</span></div><div><b>${rec}</b><span>grabados</span></div><div><b>${pub}</b><span>publicados</span></div></div>`
+  const box = document.getElementById('next')
+  if (next) {
+    const d = parse(next[0])
+    const days = Math.round((d - today) / 864e5)
+    const when = days === 0 ? 'Se publica hoy' : days === 1 ? 'Se publica mañana' : `Se publica en ${days} días`
+    box.innerHTML = `<p class="when">${when}, ${DAYS[d.getDay()]} ${d.getDate()} de ${MONTHS[d.getMonth()]}, 7:00 p. m.</p>
+      <h1 id="next-title">${esc(next[3])}</h1>
+      <p class="hook">“${esc(next[4])}”</p>
+      <div class="act"><a class="btn" href="#v-${next[0]}">Ver guion</a><button class="btn ghost" data-copy="${next[0]}">Copiar texto de publicación</button></div>${figures}`
+  } else box.innerHTML = `<p class="when">Calendario completo</p><h1 id="next-title">Es momento de planear febrero</h1>${figures}`
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on')
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 1800)
+}
+
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('button'); if (!b) return
+  if (b.dataset.f) {
+    filter = b.dataset.f
+    document.querySelectorAll('[data-f]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
+    render()
+  } else if (b.dataset.s) {
+    state[b.dataset.id] = b.dataset.s; save(); render()
+    toast(b.dataset.s === 'pub' ? 'Marcado como publicado' : b.dataset.s === 'rec' ? 'Marcado como grabado' : 'Marcado como pendiente')
+  } else if (b.dataset.copy) {
+    const v = V.find((x) => x[0] === b.dataset.copy)
+    try { await navigator.clipboard.writeText(caption(v)); toast('Texto copiado') } catch { toast('No se pudo copiar: selecciónalo a mano') }
+  } else if (b.id === 'ics') {
+    // Un evento por video a las 7:00 p. m. de Colombia (UTC−5 = 00:00 UTC del día siguiente), con aviso 3 horas antes
+    const icsEsc = (s) => s.replace(/[\\,;]/g, (c) => '\\' + c).replace(/\n/g, '\\n')
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z'
+    const ev = V.map((v) => {
+      const d = parse(v[0]); d.setDate(d.getDate() + 1)
+      const day = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`
+      return ['BEGIN:VEVENT', `UID:${v[0]}@myfinance-contenido`, `DTSTAMP:${stamp}`, `DTSTART:${day}T000000Z`, `DTEND:${day}T003000Z`,
+        `SUMMARY:${icsEsc('Video: ' + v[3])}`, `DESCRIPTION:${icsEsc('Gancho: ' + v[4] + '\n\n' + v[5].join('\n') + '\n\nQué grabar: ' + v[6])}`,
+        'BEGIN:VALARM', 'TRIGGER:-PT3H', 'ACTION:DISPLAY', 'DESCRIPTION:Hoy se publica un video de Myfinance', 'END:VALARM', 'END:VEVENT'].join('\r\n')
+    })
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Myfinance//Contenido//ES', ...ev, 'END:VCALENDAR'].join('\r\n')
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }))
+    a.download = 'myfinance-videos.ics'; a.click()
+    toast('Calendario descargado: ábrelo para agregarlo')
+  }
+})
+render()
+</script>
+</body>
+</html>

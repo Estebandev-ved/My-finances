@@ -1,0 +1,11 @@
+{
+  "hosting": {
+    "site": "myfinance-contenido",
+    "public": ".",
+    "ignore": ["firebase.json", "**/.*", "README.md"],
+    "headers": [
+      { "source": "**", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+      { "source": "**/*.html", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
+    ]
+  }
+}

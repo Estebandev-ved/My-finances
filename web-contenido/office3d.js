@@ -208,4 +208,71 @@ export function buildOffice(scene, { dark, mat, add }) {
       scene.add(lamp)
     }
   }
+
+  // Sofá para descansar (derecha)
+  const sofaMat = mat(dark ? 0x3a4f75 : 0x5b7fb8)
+  add(new THREE.BoxGeometry(3.2, 0.45, 1.1), sofaMat, 12.4, 0.42, 2.6)
+  add(new THREE.BoxGeometry(3.2, 0.9, 0.3), sofaMat, 12.4, 0.85, 3.15)
+  for (const x of [10.7, 14.1]) add(new THREE.BoxGeometry(0.3, 0.7, 1.1), sofaMat, x, 0.55, 2.6)
+  add(new THREE.BoxGeometry(1.2, 0.35, 0.7), mat(dark ? 0x2b2f38 : 0xb07a4f), 12.4, 0.18, 0.9) // mesita
+
+  // Cafetera sobre un mueble (izquierda)
+  add(new THREE.BoxGeometry(1.8, 1.0, 0.8), mat(dark ? 0x232c3b : 0xe9e4dc), -12.6, 0.5, 1.5)
+  add(new THREE.BoxGeometry(0.5, 0.6, 0.4), mat(0x1d2433), -12.9, 1.3, 1.45)
+  add(new THREE.CylinderGeometry(0.1, 0.08, 0.16, 12), mat(0xffffff), -12.3, 1.08, 1.6)
+  add(new THREE.CylinderGeometry(0.1, 0.08, 0.16, 12), mat(0xf5b82e), -12.05, 1.08, 1.4)
+
+  // Repisa de trofeos: uno por video producido (hasta 12)
+  const shelfX = 13.6, shelfZ = -7.6
+  add(new THREE.BoxGeometry(3.4, 3.0, 0.5), mat(dark ? 0x1f2a3d : 0xf2efe9), shelfX, 1.5, shelfZ - 0.1)
+  for (const y of [0.9, 1.9, 2.9]) add(new THREE.BoxGeometry(3.2, 0.08, 0.55), mat(dark ? 0x3a3020 : 0xb07a4f), shelfX, y, shelfZ + 0.05)
+  const gold = new THREE.MeshStandardMaterial({ color: 0xf5b82e, metalness: 0.6, roughness: 0.3, flatShading: true })
+  const trophies = []
+  for (let i = 0; i < 12; i++) {
+    const t = new THREE.Group()
+    const row = Math.floor(i / 4), col = i % 4
+    t.position.set(shelfX - 1.2 + col * 0.8, 0.95 + row * 1.0, shelfZ + 0.1)
+    add(new THREE.CylinderGeometry(0.08, 0.12, 0.1, 10), gold, 0, 0.05, 0, t)
+    add(new THREE.CylinderGeometry(0.03, 0.03, 0.18, 6), gold, 0, 0.18, 0, t)
+    add(new THREE.CylinderGeometry(0.18, 0.08, 0.26, 12), gold, 0, 0.4, 0, t)
+    t.visible = false
+    scene.add(t)
+    trophies.push(t)
+  }
+
+  // Letrero de neón sobre los ventanales (se enciende al tercer video)
+  const nc = document.createElement('canvas')
+  nc.width = 1024
+  nc.height = 200
+  const n = nc.getContext('2d')
+  n.font = '600 120px Georgia, serif'
+  n.textAlign = 'center'
+  n.shadowColor = '#F5B82E'
+  n.shadowBlur = 30
+  n.fillStyle = '#FFE7A8'
+  n.fillText('Myfinance', 512, 140)
+  const neonTex = new THREE.CanvasTexture(nc)
+  neonTex.colorSpace = THREE.SRGBColorSpace
+  const neon = new THREE.Mesh(new THREE.PlaneGeometry(5, 1), new THREE.MeshBasicMaterial({ map: neonTex, transparent: true, toneMapped: false }))
+  neon.position.set(-6.5, 7.9, -10.2)
+  neon.visible = false
+  scene.add(neon)
+
+  /** Lugares a donde caminan los personajes en su tiempo libre. */
+  const V = (x, z) => new THREE.Vector3(x, 0, z)
+  const pois = {
+    window: [V(-8, -8.6), V(-3.5, -8.8), V(3.5, -8.8), V(7.5, -8.6), V(-13, -8.4)],
+    plant: [V(-8.6, -7.6), V(8.2, -7.4), V(-11.5, -2.2), V(11.5, -1.6)],
+    coffee: [V(-12.4, 2.6), V(-11.2, 2.3)],
+    sofa: [V(11.4, 2.5), V(12.4, 2.5), V(13.4, 2.5)],
+    trophies: [V(13.0, -6.4), V(14.2, -6.4)],
+    wander: [V(-6, 4), V(0, 5), V(6, 4.5), V(-9, -4.5), V(9, -4.5), V(0, -7.5)],
+  }
+  return {
+    pois,
+    setProgress(videos) {
+      trophies.forEach((t, i) => (t.visible = i < videos))
+      neon.visible = videos >= 3
+    },
+  }
 }

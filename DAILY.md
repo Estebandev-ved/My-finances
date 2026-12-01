@@ -23,6 +23,10 @@ Se lee **al empezar** y se actualiza **al terminar cada tarea**. Lo más nuevo v
 - [ ] Planes de pago para Google Play (propuesta 2026-11-24 en el Registro; falta decisión del usuario: ¿lanzar gratis 4–6 semanas y activar Plus después?). Sin infraestructura de cobro todavía.
 
 ## Registro
+### 2026-11-30 (Estudio: personajes con vida y gamificación — PUBLICADO con OK; verificado 200 y cargando en producción sin errores)
+- `web-contenido/vida.js` (mente, sin IA): nivel 1–10 por personaje (Practicante → Leyenda, ~35 videos), energía, ánimo, personalidad (gustos y frases propias), memoria (videos hechos, último título, color favorito, días sin venir, subidas de nivel). XP: estación +25, video +30 (Don Prestón +50, +20 si sale antes de su fecha), publicación +40 a Cerdito. Se guarda en `myfinance-estudio:vida`.
+- `set3d.js` reescrito: cada personaje es un agente que camina con pasitos, mira Medellín, riega matas, toma tinto, descansa/duerme en el sofá (de noche), charla con otro, admira trofeos y corre a su estación cuando le toca; globos con frases y recuerdos; estrella en nivel 5 y corona en nivel 10; confeti al subir. Botón "Ver toda la oficina". `office3d.js`: sofá, cafetera, repisa con un trofeo por video (hasta 12), neón "Myfinance" desde el 3.er video.
+- `estudio.html`: panel "Equipo" (nivel, energía, ánimo, qué hace), nivel del estudio = suma de niveles, saludo según días sin venir. Probado con tiempo adelantado (el panel oculto corre a 1,5 fps): actividades, charlas, subidas de nivel y trofeos OK. Falta: OK para publicar.
 ### 2026-11-30 (ElevenLabs para la agencia de videos, SIN integrar)
 - Llave de ElevenLabs guardada en `web-contenido/.env` (ignorado por git y por Firebase Hosting con `**/.*`); `onboard check` OK (termina en 573b).
 - Falta decidir qué construir (voces para el estudio, etc.). Ojo: `web-contenido` es estático/navegador; la llave NO puede ir al navegador, haría falta un servidor o script local.

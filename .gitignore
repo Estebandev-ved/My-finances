@@ -32,3 +32,6 @@ contracts/cache/
 contracts/typechain-types/
 # Pruebas de anclaje con datos locales
 correos/ots-anchors.js
+
+# Videos producidos con Claude (pesados, no van al repositorio)
+videos/

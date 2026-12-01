@@ -23,6 +23,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.55 var(--sans)}
 .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+a{color:var(--steel)}
 :focus-visible{outline:2px solid var(--steel);outline-offset:2px;border-radius:4px}
 .top{background:var(--band);color:var(--band-ink);border-bottom:1px solid var(--band-rule)}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;min-height:60px;gap:12px}
@@ -149,6 +150,9 @@ body.has3d .desk{margin-top:24px}
 .member .bar i{display:block;height:5px;border-radius:99px;background:var(--rule);overflow:hidden}
 .member .bar i span{display:block;height:100%;border-radius:99px}
 .member .doing{grid-column:1/-1;font-size:.78rem;color:var(--ink);margin-top:4px;min-height:1.2em}
+.claude-box{margin-top:22px;border-top:1px solid var(--rule);padding-top:14px}
+.claude-box>summary{font:600 1.05rem var(--serif);color:var(--ink)}
+.claude-box>summary::before{color:var(--steel)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:8px;font-size:.9rem;opacity:0;transition:opacity .18s;pointer-events:none;z-index:20}
 .toast.on{opacity:1}
 @media (prefers-reduced-motion:reduce){.say .face.hop{animation:none}.xpbar i,.face{transition:none}}
@@ -248,10 +252,10 @@ const ready = Promise.all(Object.entries(SRC).map(([k, src]) => new Promise((res
 const cv = document.getElementById('cv')
 const g = cv.getContext('2d')
 const W = 1080, H = 1920
-function timeline() {
+function timeline(bufs = voiceBufs()) {
   let t = 0
   return draft.scenes.filter((s) => s.text.trim()).map((s, i, all) => {
-    const d = sceneDur(s.text); const sc = { ...s, start: t, dur: d, i, last: i === all.length - 1 }; t += d; return sc
+    const d = Math.max(sceneDur(s.text), bufs && bufs[i] ? bufs[i].duration + 0.45 : 0); const sc = { ...s, start: t, dur: d, i, last: i === all.length - 1 }; t += d; return sc
   })
 }
 const total = (tl) => tl.reduce((a, s) => a + s.dur, 0)
@@ -334,11 +338,155 @@ function drawFrame(t, tl) {
 }
 
 /* Vista previa en el teléfono */
+/* ───────── Voces de los personajes con IA (ElevenLabs) ─────────
+ * La llave la escribe el usuario: queda solo en su navegador (sesión, o recordada si lo pide), nunca en el código. */
+const KEY_API = 'myfinance-estudio:elevenlabs'
+const KEY_VOICES = 'myfinance-estudio:voces'
+const KEY_MODE = 'myfinance-estudio:modo-voz'
+let voiceMode = load(KEY_MODE, 'none') // 'none' | 'mic' | 'ai'
+const voiceCfg = load(KEY_VOICES, {}) // personaje → id de voz
+let voiceList = []
+let voiceMsg = ''
+const getKey = () => { try { return sessionStorage.getItem(KEY_API) || localStorage.getItem(KEY_API) || '' } catch { return '' } }
+function setKey(k, remember) {
+  try {
+    sessionStorage.setItem(KEY_API, k)
+    if (remember) localStorage.setItem(KEY_API, k)
+    else localStorage.removeItem(KEY_API)
+  } catch {}
+}
+function forgetKey() { try { sessionStorage.removeItem(KEY_API); localStorage.removeItem(KEY_API) } catch {} voiceList = [] }
+const elevenError = (status) => status === 401 ? 'ElevenLabs no aceptó la llave: revísala en tu cuenta (Perfil, API Keys).'
+  : status === 402 || status === 429 ? 'ElevenLabs dice que no quedan créditos o está ocupado. Intenta más tarde.'
+  : `ElevenLabs respondió con un error (${status}).`
+async function fetchVoices() {
+  const r = await fetch('https://api.elevenlabs.io/v1/voices', { headers: { 'xi-api-key': getKey() } })
+  if (!r.ok) throw new Error(elevenError(r.status))
+  const j = await r.json()
+  voiceList = (j.voices || []).map((v) => ({ id: v.voice_id, name: v.name }))
+  if (!voiceList.length) throw new Error('Tu cuenta de ElevenLabs no tiene voces.')
+  ORDER.forEach((k, i) => { if (!voiceList.some((v) => v.id === voiceCfg[k])) voiceCfg[k] = voiceList[i % voiceList.length].id })
+  store(KEY_VOICES, voiceCfg)
+}
+let actx = null
+const audioCtx = () => actx || (actx = new AudioContext())
+const audioCache = new Map() // voz|texto → audio listo (no se vuelve a cobrar el mismo audio)
+async function tts(text, voiceId) {
+  const id = voiceId + '|' + text
+  if (audioCache.has(id)) return audioCache.get(id)
+  const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=mp3_44100_128`, {
+    method: 'POST',
+    headers: { 'xi-api-key': getKey(), 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
+    body: JSON.stringify({ text, model_id: 'eleven_multilingual_v2', voice_settings: { stability: 0.45, similarity_boost: 0.8, style: 0.3 } }),
+  })
+  if (!r.ok) throw new Error(elevenError(r.status))
+  const buf = await audioCtx().decodeAudioData(await r.arrayBuffer())
+  audioCache.set(id, buf)
+  return buf
+}
+/** Audios listos para el guion actual (o null si falta alguno o no se usan voces de IA). */
+function voiceBufs() {
+  if (voiceMode !== 'ai' || !draft) return null
+  const sc = draft.scenes.filter((s) => s.text.trim())
+  const out = sc.map((s) => audioCache.get(voiceCfg[s.who] + '|' + s.text))
+  return out.length && out.every(Boolean) ? out : null
+}
+async function prepareVoices(onStep) {
+  const sc = draft.scenes.filter((s) => s.text.trim())
+  for (const [n, s] of sc.entries()) { onStep(n + 1, sc.length); await tts(s.text, voiceCfg[s.who]) }
+  return voiceBufs()
+}
+const charCount = () => draft.scenes.reduce((a, s) => a + s.text.trim().length, 0)
+/** Pone a sonar cada voz en el segundo exacto de su escena. */
+function scheduleVoices(tl, bufs, dest) {
+  const ac = audioCtx()
+  const base = ac.currentTime + 0.05
+  return tl.map((sc, i) => {
+    const src = ac.createBufferSource()
+    src.buffer = bufs[i]
+    if (dest) src.connect(dest)
+    src.connect(ac.destination)
+    src.start(base + sc.start + 0.15)
+    return src
+  })
+}
+let playing = []
+
+/* ───────── Encargar a Claude: pedido listo para la skill Lemo Opuscar (se pega en la app de Claude en el PC) ───────── */
+const KEY_CLAUDE = 'myfinance-estudio:claude'
+const LEMO_STYLES = [
+  ['Data Storytelling', 'Números y barras que cobran vida'],
+  ['Mid-century Cartoon', 'Caricatura plana de los años 50'],
+  ['Isometric People Scene', 'Personitas en escenas 3D isométricas'],
+  ['Whiteboard Explainer', 'Explicación dibujada en tablero'],
+  ['Stick-figure Explainer', 'Muñequitos de palo'],
+  ['Pop Art', 'Colores fuertes estilo cómic pop'],
+  ['16-bit Pixel RPG', 'Videojuego de píxeles retro'],
+  ['Rhythm Game Show', 'Concurso con ritmo'],
+  ['Swiss Motion Graphics', 'Tipografía en movimiento, elegante'],
+  ['Paper Pop-up Book', 'Libro de papel que se despliega'],
+  ['Brick Toy', 'Mundo de bloques de juguete'],
+  ['Crayon Picture Book', 'Cuento infantil en crayón'],
+  ['Watercolor Brush', 'Acuarela'],
+  ['Neon Tubes', 'Letreros de neón'],
+]
+const claudeCfg = Object.assign({ style: 'Data Storytelling', other: '', voice: 'ia', chars: true }, load(KEY_CLAUDE, {}))
+const slug = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40)
+function claudePrompt() {
+  const style = claudeCfg.style === 'otro' ? (claudeCfg.other.trim() || 'el que mejor encaje (sugiéreme 2 y escoge tú)') : claudeCfg.style
+  const scenes = draft.scenes.filter((s) => s.text.trim())
+  const voice = { ia: 'voz de IA de la librería (gratis), en español latino, cálida y juvenil', none: 'sin voz: solo música y textos en pantalla', mia: 'sin voz por ahora; deja el ritmo para que yo grabe la voz encima después' }[claudeCfg.voice]
+  return [
+    'Usa la skill lemo-opuscar para producir un video corto de Myfinance (app de finanzas gamificada para jóvenes en Colombia).',
+    '',
+    `Estilo: ${style}`,
+    'Formato: vertical 1080x1920 (TikTok, Reels, Shorts), entre 25 y 40 segundos.',
+    'Idioma: español de Colombia, para la voz y los textos en pantalla.',
+    `Voz: ${voice}.`,
+    '',
+    `Título: ${video[3]}`,
+    `Publicación: ${fmtDate(video[0])} a las 7:00 p. m.`,
+    `Gancho (primeros 2 segundos, como texto grande): "${scenes[0] ? scenes[0].text : video[4]}"`,
+    'Guion por escenas:',
+    ...scenes.map((s, i) => `${i + 1}. (${CAST[s.who].name}) ${s.text}`),
+    `Cierre: "${CTA}" y el enlace myfinance-gr23.web.app`,
+    '',
+    claudeCfg.chars
+      ? 'Personajes: si el estilo lo permite, usa los de Myfinance (imágenes en D:\\Proyectos\\Myfinance\\web-contenido\\personajes\\: Tití el mono tití, Granizo, Brownie, Don Prestón la moneda, Cerdito Meta la alcancía). Si el estilo no los admite, respeta el estilo.'
+      : 'Personajes: los que pida el estilo; no hace falta usar los de Myfinance.',
+    'Colores de marca: azul #2A5EA8 y maíz #F5B82E.',
+    'Reglas: es educación financiera, no asesoría. Las cifras son ejemplos y se dicen como tal. Nada de datos reales de personas ni de cuentas.',
+    '',
+    'No me hagas preguntas: usa estos datos y valores por defecto para lo demás. Sin guion gráfico previo.',
+    `Entrega el MP4 y sus archivos en D:\\Proyectos\\Myfinance\\videos\\${video[0]}-${slug(video[3])}\\`,
+  ].join('\n')
+}
+function claudeBox() {
+  return `<details class="claude-box"${claudeCfg.open ? ' open' : ''}><summary>Más animación: encárgaselo a Claude</summary>
+    <div class="script" style="grid-template-columns:1fr"><div>
+    <p class="note" style="margin:0 0 12px">Claude produce este mismo guion con la librería Lemo Opuscar (99 estilos de animación) en la app de Claude de tu PC. Tarda de 30 a 60 minutos y usa tu plan de Claude. <a href="https://lemomo-ai.github.io/lemo-opuscar/" target="_blank" rel="noopener">Ver los estilos en video</a></p>
+    <h4>Estilo</h4>
+    <div class="pick" role="radiogroup" aria-label="Estilo de animación" style="max-height:260px">
+      ${LEMO_STYLES.map(([n, d]) => `<label><input type="radio" name="lemo" value="${n}" ${claudeCfg.style === n ? 'checked' : ''}><span><span class="t">${n}</span><small>${d}</small></span></label>`).join('')}
+      <label><input type="radio" name="lemo" value="otro" ${claudeCfg.style === 'otro' ? 'checked' : ''}><span><span class="t">Otro</span><small>Escribe el nombre de cualquiera de los 99 estilos</small></span></label>
+    </div>
+    ${claudeCfg.style === 'otro' ? `<input id="lemoOther" value="${esc(claudeCfg.other)}" placeholder="Nombre del estilo, por ejemplo: Neon Tubes" style="width:100%;min-height:44px;margin-top:8px;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit;padding:0 12px">` : ''}
+    <h4 style="margin-top:14px">Voz</h4>
+    <div class="themes" style="margin-bottom:8px">
+      ${[['ia', 'Voz de IA (gratis)'], ['none', 'Solo música'], ['mia', 'La grabo yo después']].map(([k, l]) => `<button class="theme" data-cvoice="${k}" aria-pressed="${claudeCfg.voice === k}">${l}</button>`).join('')}
+    </div>
+    <label class="check"><input type="checkbox" id="lemoChars" ${claudeCfg.chars ? 'checked' : ''}> <span>Usar los personajes de Myfinance si el estilo lo permite</span></label>
+    <div class="actions"><button class="btn primary" data-claude>Copiar pedido para Claude</button></div>
+    <p class="note">Luego abre la app de Claude en tu PC (proyecto Myfinance), pega el pedido y envíalo. El video queda en la carpeta <b>videos</b> del proyecto.</p>
+    </div></div></details>`
+}
 let raf = 0
-function stopPreview() { cancelAnimationFrame(raf); raf = 0; document.getElementById('play').textContent = 'Ver vista previa' }
+function stopPreview() { cancelAnimationFrame(raf); raf = 0; playing.forEach((x) => { try { x.stop() } catch {} }); playing = []; document.getElementById('play').textContent = 'Ver vista previa' }
 function playPreview() {
   if (raf) return stopPreview()
   const tl = timeline(); if (!tl.length) return
+  const bufs = voiceBufs()
+  if (bufs) { audioCtx().resume(); playing = scheduleVoices(tl, bufs) }
   const t0 = performance.now()
   document.getElementById('play').textContent = 'Detener'
   const loop = () => { const end = drawFrame((performance.now() - t0) / 1000, tl); if (end) { stopPreview(); drawFrame(0.5, tl) } else raf = requestAnimationFrame(loop) }
@@ -351,12 +499,18 @@ function pickMime() {
   const c = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm']
   return c.find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || ''
 }
-async function produce(withVoice, onProgress) {
+async function produce(mode, onProgress) {
   stopPreview()
-  const tl = timeline(); const T = total(tl)
+  const bufs = mode === 'ai' ? voiceBufs() : null
+  const tl = timeline(bufs); const T = total(tl)
   const stream = cv.captureStream(30)
-  let mic = null
-  if (withVoice) {
+  let mic = null, dest = null
+  if (bufs) {
+    const ac = audioCtx(); await ac.resume()
+    dest = ac.createMediaStreamDestination()
+    dest.stream.getAudioTracks().forEach((tr) => stream.addTrack(tr))
+  }
+  if (mode === 'mic') {
     mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
     mic.getAudioTracks().forEach((tr) => stream.addTrack(tr))
   }
@@ -369,6 +523,7 @@ async function produce(withVoice, onProgress) {
   const chunks = []; rec.ondataavailable = (e) => e.data.size && chunks.push(e.data)
   const finished = new Promise((r) => (rec.onstop = r))
   rec.start(250)
+  if (bufs) playing = scheduleVoices(tl, bufs, dest)
   const t0 = performance.now()
   await new Promise((res) => {
     const loop = () => {
@@ -457,11 +612,17 @@ function renderPanel() {
       <div class="actions"><button class="btn primary" data-next>Diseño listo</button></div>`
   } else if (step === 3) {
     p.innerHTML = say('don-preston', 'luces, cámara… ¡plata!', 'Yo produzco el video en vertical (1080×1920). Mientras grabo, no cambies de pestaña ni bloquees la pantalla.') +
-      `<label class="check"><input type="checkbox" id="voice"> <span>Grabar con mi voz: leo el texto de cada globo mientras sale (pide permiso al micrófono).</span></label>
-      <p class="note">Sin voz, el video sale con texto animado y en CapCut o TikTok le pones música o voz encima.</p>
+      `<h2>Voz del video</h2>
+      <div class="pick" role="radiogroup" aria-label="Voz del video">
+        <label><input type="radio" name="vmode" value="none" ${voiceMode === 'none' ? 'checked' : ''}><span><span class="t">Sin voz</span><small>Texto animado; en CapCut o TikTok le pones música encima.</small></span></label>
+        <label><input type="radio" name="vmode" value="mic" ${voiceMode === 'mic' ? 'checked' : ''}><span><span class="t">Mi voz</span><small>Lees cada globo mientras sale (pide permiso al micrófono).</small></span></label>
+        <label><input type="radio" name="vmode" value="ai" ${voiceMode === 'ai' ? 'checked' : ''}><span><span class="t">Voces de los personajes con IA</span><small>Cada personaje habla con su propia voz de ElevenLabs. Usa tus créditos.</small></span></label>
+      </div>
+      ${voiceMode === 'ai' ? voicePanel() : ''}
       ${produced ? `<div class="done-box"><video src="${produced.url}" controls playsinline></video></div>` : ''}
       <div class="meter" aria-hidden="true"><i id="meter"></i></div>
-      <div class="actions"><button class="btn primary" data-produce>${produced ? 'Producir de nuevo' : 'Producir video'}</button>${produced ? `<a class="btn" href="${produced.url}" download="myfinance-${video[0]}.${produced.ext}">Descargar video</a><button class="btn" data-next>Siguiente</button>` : ''}</div>`
+      <div class="actions"><button class="btn primary" data-produce>${produced ? 'Producir de nuevo' : 'Producir video'}</button>${produced ? `<a class="btn" href="${produced.url}" download="myfinance-${video[0]}.${produced.ext}">Descargar video</a><button class="btn" data-next>Siguiente</button>` : ''}</div>
+      ${claudeBox()}`
   } else {
     const isRec = st[video[0]] && st[video[0]] !== 'todo'
     p.innerHTML = say('cerdito-meta', '¡video al cerdito!', 'Lo guardé. Descárgalo, copia el texto y súbelo a las tres redes a la misma hora.') +
@@ -472,6 +633,28 @@ function renderPanel() {
       <div class="actions"><button class="btn" data-again>Producir otro video</button><a class="btn" href="index.html#v-${video[0]}">Ver en el calendario</a></div>
       ${produced && produced.ext === 'webm' ? '<p class="note">Este navegador guarda en .webm: TikTok y CapCut lo aceptan. Si necesitas .mp4, ábrelo en CapCut y expórtalo.</p>' : ''}`
   }
+}
+function voicePanel() {
+  const connected = getKey() && voiceList.length
+  const remembered = (() => { try { return !!localStorage.getItem(KEY_API) } catch { return false } })()
+  const field = 'width:100%;min-height:44px;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit;padding:0 12px'
+  if (!connected) {
+    return `<div class="script" style="grid-template-columns:1fr"><div>
+      <h4>Conecta tu cuenta de ElevenLabs</h4>
+      <p class="note" style="margin:0 0 10px">Pega tu llave (en elevenlabs.io: Perfil, API Keys). Se guarda solo en este navegador y solo se usa para pedirle las voces a ElevenLabs.</p>
+      <input id="apikey" type="password" autocomplete="off" spellcheck="false" placeholder="Llave de ElevenLabs" style="${field}">
+      <label class="check"><input type="checkbox" id="remember" ${remembered ? 'checked' : ''}> <span>Recordarla en este navegador (si no, se borra al cerrar la pestaña)</span></label>
+      <div class="actions" style="margin-top:12px"><button class="btn primary" data-connect>Conectar</button>${getKey() ? '<button class="btn" data-forget>Borrar llave</button>' : ''}</div>
+      ${voiceMsg ? `<p class="note" role="alert">${esc(voiceMsg)}</p>` : ''}</div></div>`
+  }
+  const ready = !!voiceBufs()
+  return `<div class="script" style="grid-template-columns:1fr"><div>
+    <h4>La voz de cada personaje</h4>
+    <div class="cast">${ORDER.map((k) => `<div class="row"><span class="line"><b>${CAST[k].name}</b></span>
+      <select data-voice="${k}" aria-label="Voz de ${CAST[k].name}" style="${field};min-height:40px;width:auto">${voiceList.map((v) => `<option value="${esc(v.id)}" ${voiceCfg[k] === v.id ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select></div>`).join('')}</div>
+    <p class="note">Este video usa unos ${charCount()} caracteres de tus créditos. Si no cambias el texto ni las voces, escucharlo o producirlo otra vez no gasta más.</p>
+    <div class="actions" style="margin-top:10px"><button class="btn" data-listen>${ready ? 'Escuchar de nuevo' : 'Escuchar con voces'}</button><button class="btn" data-forget>Desconectar</button></div>
+    ${voiceMsg ? `<p class="note" role="alert">${esc(voiceMsg)}</p>` : ''}</div></div>`
 }
 function render() { renderTrack(); renderPanel(); still() }
 
@@ -497,6 +680,17 @@ document.addEventListener('input', (e) => {
   meta.className = 'meta' + (n > 16 ? ' warn' : '')
   meta.textContent = `${n} palabras · ${sceneDur(e.target.value).toFixed(1)} s${n > 16 ? ' · larga para video' : ''}`
 })
+document.addEventListener('change', async (e) => {
+  if (e.target.name === 'lemo') { claudeCfg.style = e.target.value; claudeCfg.open = true; store(KEY_CLAUDE, claudeCfg); return renderPanel() }
+  if (e.target.id === 'lemoChars') { claudeCfg.chars = e.target.checked; store(KEY_CLAUDE, claudeCfg); return }
+  if (e.target.id === 'lemoOther') { claudeCfg.other = e.target.value; store(KEY_CLAUDE, claudeCfg); return }
+  if (e.target.name === 'vmode') {
+    voiceMode = e.target.value; store(KEY_MODE, voiceMode); voiceMsg = ''
+    if (voiceMode === 'ai' && getKey() && !voiceList.length) { try { await fetchVoices() } catch (err) { voiceMsg = err.message } }
+    renderPanel(); still(); return
+  }
+  if (e.target.dataset.voice) { voiceCfg[e.target.dataset.voice] = e.target.value; store(KEY_VOICES, voiceCfg); still(); renderPanel() }
+})
 document.addEventListener('change', (e) => { if (e.target.name === 'v') { chooseVideo(e.target.value); done = [false, false, false, false, false]; renderTrack(); still() } })
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return
@@ -508,13 +702,45 @@ document.addEventListener('click', async (e) => {
   if (b.dataset.reset !== undefined) { draft = makeDraft(video); saveDraft(); return render() }
   if (b.dataset.theme) { draft.theme = b.dataset.theme; saveDraft(); return render() }
   if (b.dataset.who) { const [i, k] = b.dataset.who.split(':'); draft.scenes[i].who = k; saveDraft(); return render() }
+  if (b.dataset.cvoice) { claudeCfg.voice = b.dataset.cvoice; claudeCfg.open = true; store(KEY_CLAUDE, claudeCfg); return renderPanel() }
+  if (b.dataset.claude !== undefined) {
+    const text = claudePrompt()
+    try { await navigator.clipboard.writeText(text); toast('Pedido copiado: pégalo en la app de Claude') }
+    catch { window.prompt('Copia este pedido y pégalo en la app de Claude:', text) }
+    Vida.remember('rufo', `Le encargamos a Claude “${video[3]}” en estilo ${claudeCfg.style === 'otro' ? claudeCfg.other || 'libre' : claudeCfg.style}.`)
+    window.stage3d?.cheer(0)
+    return
+  }
+  if (b.dataset.connect !== undefined) {
+    const k = document.getElementById('apikey')?.value.trim()
+    if (!k) { voiceMsg = 'Escribe tu llave de ElevenLabs.'; return renderPanel() }
+    setKey(k, document.getElementById('remember')?.checked)
+    voiceMsg = ''
+    b.disabled = true; b.textContent = 'Conectando…'
+    try { await fetchVoices() } catch (err) { voiceMsg = err.message || 'No se pudo conectar con ElevenLabs.'; forgetKey() }
+    return renderPanel()
+  }
+  if (b.dataset.forget !== undefined) { forgetKey(); voiceMsg = 'Llave borrada de este navegador.'; return renderPanel() }
+  if (b.dataset.listen !== undefined) {
+    b.disabled = true
+    try {
+      await prepareVoices((n, of) => { b.textContent = `Generando voz ${n} de ${of}…` })
+      voiceMsg = ''; renderPanel(); stopPreview(); playPreview()
+    } catch (err) { voiceMsg = err.message || 'No se pudieron generar las voces.'; renderPanel() }
+    return
+  }
   if (b.dataset.produce !== undefined) {
-    const voice = document.getElementById('voice')?.checked
-    b.disabled = true; b.textContent = 'Produciendo…'
+    const mode = voiceMode
+    b.disabled = true
+    if (mode === 'ai') {
+      if (!getKey() || !voiceList.length) { voiceMsg = 'Conecta tu cuenta de ElevenLabs primero.'; return renderPanel() }
+      try { await prepareVoices((n, of) => { b.textContent = `Generando voz ${n} de ${of}…` }) } catch (err) { voiceMsg = err.message || 'No se pudieron generar las voces.'; return renderPanel() }
+    }
+    b.textContent = 'Produciendo…'
     window.studioBusy = true
     try {
       if (produced) URL.revokeObjectURL(produced.url)
-      produced = await produce(voice, (p) => { const m = document.getElementById('meter'); if (m) m.style.width = `${p * 100}%` })
+      produced = await produce(mode, (p) => { const m = document.getElementById('meter'); if (m) m.style.width = `${p * 100}%` })
       const onTime = parse(video[0]) >= new Date(new Date().setHours(0, 0, 0, 0)) // producido antes de su fecha: bono
       const ups = Vida.event('produced', { title: video[3], theme: draft.theme, onTime })
       window.stage3d?.progress(); celebrate(ups); renderXp(); renderTeam()
